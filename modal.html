@@ -1,0 +1,411 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Premium Modal Component</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap');
+
+:root {
+  --bg: #f5f4f0;
+  --surface: #ffffff;
+  --text: #20211f;
+  --muted: #858780;
+  --accent: #283d32;
+  --border: #eaeae5;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  font-family: 'DM Sans', sans-serif;
+  color: var(--text);
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Demo trigger */
+
+.open-modal {
+  border: none;
+  padding: 15px 28px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  transition: .25s ease;
+}
+
+.open-modal:hover {
+  background: #1b2d23;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px #283d3230;
+}
+
+/* Modal overlay */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(20, 24, 21, .55);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .3s ease, visibility .3s ease;
+}
+
+.modal-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Modal container */
+
+.modal {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  padding: 42px;
+  background: var(--surface);
+  border: 1px solid rgba(255,255,255,.8);
+  border-radius: 18px;
+  box-shadow:
+    0 30px 90px rgba(0,0,0,.16),
+    0 5px 20px rgba(0,0,0,.05);
+
+  transform: translateY(20px) scale(.97);
+  opacity: 0;
+  transition: transform .35s cubic-bezier(.2,.8,.2,1),
+              opacity .3s ease;
+}
+
+.active .modal {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+
+/* Close button */
+
+.close-modal {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: white;
+  color: #777;
+  font-size: 19px;
+  transition: .2s ease;
+}
+
+.close-modal:hover {
+  background: #f3f3ef;
+  color: #222;
+  transform: rotate(90deg);
+}
+
+/* Content */
+
+.modal-icon {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 25px;
+  border-radius: 14px;
+  background: #edf1eb;
+  color: var(--accent);
+  font-size: 23px;
+}
+
+.eyebrow {
+  margin-bottom: 12px;
+  color: #8a927f;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.modal h2 {
+  margin-bottom: 14px;
+  font-family: 'Playfair Display', serif;
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -.5px;
+}
+
+.modal-description {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+/* Divider */
+
+.modal-divider {
+  height: 1px;
+  margin: 28px 0;
+  background: var(--border);
+}
+
+/* Actions */
+
+.modal-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn {
+  flex: 1;
+  min-height: 46px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  transition: .25s ease;
+}
+
+.btn-primary {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: white;
+}
+
+.btn-primary:hover {
+  background: #1b2d23;
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  border: 1px solid var(--border);
+  background: white;
+  color: #555;
+}
+
+.btn-secondary:hover {
+  background: #f7f7f4;
+}
+
+/* Footer */
+
+.modal-footer {
+  margin-top: 23px;
+  color: #a0a19b;
+  font-size: 11px;
+  text-align: center;
+}
+
+/* Responsive */
+
+@media (max-width: 520px) {
+  .modal {
+    padding: 32px 25px;
+    border-radius: 15px;
+  }
+
+  .modal h2 {
+    font-size: 28px;
+  }
+
+  .modal-actions {
+    flex-direction: column-reverse;
+  }
+
+  .btn {
+    width: 100%;
+    flex: auto;
+  }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<button class="open-modal" id="openModal">
+  Explore the experience →
+</button>
+
+<!-- Modal -->
+
+<div class="modal-overlay" id="modalOverlay"
+     aria-hidden="true">
+
+  <section class="modal"
+           role="dialog"
+           aria-modal="true"
+           aria-labelledby="modalTitle"
+           aria-describedby="modalDescription"
+           tabindex="-1">
+
+    <button class="close-modal"
+            id="closeModal"
+            aria-label="Close modal">
+      ×
+    </button>
+
+    <div class="modal-icon">✧</div>
+
+    <p class="eyebrow">A New Perspective</p>
+
+    <h2 id="modalTitle">
+      Good things begin with a bold idea.
+    </h2>
+
+    <p class="modal-description"
+       id="modalDescription">
+      Discover a more thoughtful way to create,
+      explore, and experience something extraordinary.
+      Every detail is designed with purpose.
+    </p>
+
+    <div class="modal-divider"></div>
+
+    <div class="modal-actions">
+      <button class="btn btn-secondary"
+              id="cancelModal">
+        Maybe Later
+      </button>
+
+      <button class="btn btn-primary"
+              id="confirmModal">
+        Let's Get Started →
+      </button>
+    </div>
+
+    <div class="modal-footer">
+      Crafted with intention. Designed for simplicity.
+    </div>
+
+  </section>
+</div>
+
+<script>
+const overlay = document.getElementById('modalOverlay');
+const modal = overlay.querySelector('.modal');
+
+const openBtn = document.getElementById('openModal');
+const closeBtn = document.getElementById('closeModal');
+const cancelBtn = document.getElementById('cancelModal');
+const confirmBtn = document.getElementById('confirmModal');
+
+let previousFocus = null;
+
+function openModal() {
+  previousFocus = document.activeElement;
+
+  overlay.classList.add('active');
+  overlay.setAttribute('aria-hidden', 'false');
+
+  document.body.style.overflow = 'hidden';
+
+  requestAnimationFrame(() => {
+    closeBtn.focus();
+  });
+}
+
+function closeModal() {
+  if (!overlay.classList.contains('active')) return;
+
+  overlay.classList.remove('active');
+  overlay.setAttribute('aria-hidden', 'true');
+
+  document.body.style.overflow = '';
+
+  if (previousFocus) {
+    previousFocus.focus();
+  }
+}
+
+// Open
+openBtn.addEventListener('click', openModal);
+
+// Close buttons
+closeBtn.addEventListener('click', closeModal);
+cancelBtn.addEventListener('click', closeModal);
+
+// Click outside modal
+overlay.addEventListener('click', (event) => {
+  if (event.target === overlay) {
+    closeModal();
+  }
+});
+
+// Escape key and keyboard focus management
+document.addEventListener('keydown', (event) => {
+  if (!overlay.classList.contains('active')) return;
+
+  if (event.key === 'Escape') {
+    closeModal();
+  }
+
+  if (event.key === 'Tab') {
+    const focusable = [
+      ...modal.querySelectorAll(
+        'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
+      )
+    ];
+
+    if (!focusable.length) {
+      event.preventDefault();
+      modal.focus();
+      return;
+    }
+
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+});
+
+// Confirm action
+confirmBtn.addEventListener('click', () => {
+  closeModal();
+  alert('Welcome! Your journey starts here.');
+});
+</script>
+
+</body>
+</html>
