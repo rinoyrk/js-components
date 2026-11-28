@@ -1,0 +1,451 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Premium Chat Component</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#f4f5f8;--panel:#fff;--text:#202332;--muted:#9298a8;
+  --line:#eceef3;--primary:#6658e8;--soft:#f0efff;
+  --shadow:0 18px 60px rgba(27,31,54,.09)
+}
+body{
+  margin:0;min-height:100vh;display:grid;place-items:center;
+  padding:24px;background:var(--bg);
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color:var(--text)
+}
+button,input{font:inherit}
+button{cursor:pointer}
+.chat{
+  width:min(100%,1050px);height:min(760px,88vh);min-height:540px;
+  display:grid;grid-template-columns:300px 1fr;
+  background:var(--panel);border:1px solid #e9eaf0;
+  border-radius:22px;overflow:hidden;box-shadow:var(--shadow)
+}
+/* Sidebar */
+.sidebar{border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
+.side-head{padding:23px 20px 17px}
+.brand{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.brand strong{font-size:19px;letter-spacing:-.7px}
+.brand span{color:var(--primary)}
+.icon-btn{
+  width:36px;height:36px;border:0;border-radius:11px;background:#f6f6fa;
+  color:#73798b;font-size:17px;display:grid;place-items:center;
+  transition:.2s
+}
+.icon-btn:hover{background:var(--soft);color:var(--primary)}
+.search{position:relative}
+.search input{
+  width:100%;border:1px solid var(--line);background:#f9f9fb;
+  border-radius:11px;padding:11px 12px 11px 35px;outline:none;font-size:12px
+}
+.search input:focus{border-color:#b9b2ff}
+.search span{position:absolute;left:12px;top:9px;color:var(--muted)}
+.section-label{
+  padding:8px 20px;color:#a2a6b3;font-size:10px;font-weight:700;
+  letter-spacing:1.1px;text-transform:uppercase
+}
+.contacts{overflow:auto;flex:1;padding:0 9px}
+.contact{
+  display:flex;gap:11px;align-items:center;padding:12px 10px;
+  border-radius:13px;cursor:pointer;transition:.2s
+}
+.contact:hover,.contact.active{background:#f5f4ff}
+.avatar{
+  width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
+  flex-shrink:0;font-size:13px;font-weight:700;position:relative
+}
+.avatar.purple{background:#eeeaff;color:#715ce5}
+.avatar.blue{background:#e6f2ff;color:#4385d1}
+.avatar.orange{background:#fff0e5;color:#d78b49}
+.avatar.green{background:#e6f6ee;color:#3caa78}
+.avatar.pink{background:#ffeaf1;color:#d46e96}
+.online{
+  width:10px;height:10px;border:2px solid white;border-radius:50%;
+  background:#39c98a;position:absolute;right:0;bottom:1px
+}
+.contact-info{min-width:0;flex:1}
+.contact-top{display:flex;justify-content:space-between;gap:5px}
+.contact-name{font-size:12px;font-weight:650}
+.contact-time{font-size:10px;color:#a3a7b3}
+.contact-preview{
+  margin-top:5px;font-size:11px;color:#999eac;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis
+}
+.unread{
+  min-width:17px;height:17px;border-radius:20px;background:var(--primary);
+  color:white;font-size:9px;display:grid;place-items:center;padding:0 4px
+}
+.profile{
+  border-top:1px solid var(--line);padding:14px 18px;
+  display:flex;align-items:center;gap:10px
+}
+.profile .avatar{width:34px;height:34px;font-size:11px}
+.profile-info{flex:1}
+.profile-info strong{font-size:11px;display:block}
+.profile-info small{font-size:10px;color:var(--muted)}
+/* Main chat */
+.main{display:flex;flex-direction:column;min-width:0}
+.chat-head{
+  height:75px;padding:0 23px;display:flex;align-items:center;
+  justify-content:space-between;border-bottom:1px solid var(--line)
+}
+.person{display:flex;align-items:center;gap:11px}
+.person .avatar{width:40px;height:40px}
+.person strong{font-size:13px;display:block}
+.person small{font-size:10px;color:#3db587;display:block;margin-top:4px}
+.head-actions{display:flex;gap:7px}
+.mobile-back{display:none}
+.messages{
+  flex:1;overflow:auto;padding:24px 25px 18px;
+  display:flex;flex-direction:column;gap:17px;
+  background:linear-gradient(#fff,#fdfdff)
+}
+.day{text-align:center;color:#a7aab5;font-size:10px;margin:2px 0 5px}
+.message{display:flex;align-items:flex-end;gap:8px;max-width:82%}
+.message.mine{align-self:flex-end;flex-direction:row-reverse}
+.message .avatar{width:27px;height:27px;font-size:9px}
+.bubble-wrap{min-width:0}
+.bubble{
+  padding:11px 14px;border-radius:15px 15px 15px 4px;
+  background:#f2f3f7;color:#45495a;font-size:12px;line-height:1.65;
+  overflow-wrap:anywhere
+}
+.mine .bubble{
+  color:white;background:var(--primary);
+  border-radius:15px 15px 4px 15px
+}
+.meta{font-size:9px;color:#a6a9b4;margin:5px 3px 0}
+.mine .meta{text-align:right}
+.message-image{
+  display:block;width:210px;max-width:100%;border-radius:12px;
+  margin-top:7px
+}
+.file{
+  display:flex;align-items:center;gap:10px;background:#fff;
+  border:1px solid #e6e7ee;border-radius:10px;padding:10px;
+  color:#53586a
+}
+.mine .file{background:#ffffff20;border-color:#ffffff40;color:white}
+.file-icon{font-size:20px}
+.file strong{display:block;font-size:10px}
+.file small{font-size:9px;opacity:.7}
+.typing{
+  display:none;align-items:center;gap:5px;margin-left:36px;
+  font-size:10px;color:#999
+}
+.typing.show{display:flex}
+.dots{display:flex;gap:3px}
+.dots i{width:5px;height:5px;border-radius:50%;background:#999;animation:bounce .8s infinite alternate}
+.dots i:nth-child(2){animation-delay:.2s}
+.dots i:nth-child(3){animation-delay:.4s}
+@keyframes bounce{to{transform:translateY(-4px);opacity:.4}}
+/* Composer */
+.composer-area{padding:13px 20px 17px;border-top:1px solid var(--line)}
+.reply-preview{
+  display:none;margin-bottom:10px;padding:8px 10px;
+  background:#f5f4ff;border-left:3px solid var(--primary);
+  border-radius:6px;font-size:10px;color:#777
+}
+.reply-preview.show{display:flex;justify-content:space-between}
+.composer{
+  border:1px solid #e9eaf0;border-radius:15px;padding:9px;
+  display:flex;align-items:flex-end;gap:7px;background:#fff;
+  transition:.2s
+}
+.composer:focus-within{border-color:#b9b2ff;box-shadow:0 0 0 3px #6658e810}
+.composer textarea{
+  border:0;outline:0;resize:none;flex:1;min-width:0;
+  max-height:110px;padding:8px 4px;font-size:12px;
+  line-height:1.5;color:var(--text);background:transparent
+}
+.composer textarea::placeholder{color:#b0b3bf}
+.send{
+  border:0;background:var(--primary);color:white;
+  width:36px;height:36px;border-radius:11px;font-size:16px;
+  transition:.2s
+}
+.send:hover{background:#5143d0;transform:translateY(-1px)}
+.composer-tools{display:flex;gap:4px}
+.composer-tools button{
+  border:0;background:transparent;color:#999eae;
+  width:31px;height:34px;border-radius:8px;font-size:16px
+}
+.composer-tools button:hover{background:var(--soft);color:var(--primary)}
+/* Popup menus */
+.popup{
+  position:absolute;bottom:65px;left:10px;background:white;
+  border:1px solid var(--line);box-shadow:var(--shadow);
+  padding:9px;border-radius:12px;display:none;z-index:5
+}
+.popup.show{display:block}
+.emoji-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}
+.emoji-grid button{border:0;background:none;font-size:19px;padding:5px;border-radius:6px}
+.emoji-grid button:hover{background:#f2f1ff}
+.composer-area{position:relative}
+.action-menu{
+  position:absolute;z-index:4;background:white;border:1px solid var(--line);
+  border-radius:10px;box-shadow:var(--shadow);padding:5px;display:none
+}
+.action-menu.show{display:block}
+.action-menu button{
+  display:block;border:0;background:white;width:100%;text-align:left;
+  padding:8px 12px;font-size:11px;color:#555;border-radius:6px
+}
+.action-menu button:hover{background:#f4f3ff}
+.toast{
+  position:absolute;bottom:90px;left:50%;transform:translateX(-50%);
+  background:#272938;color:white;padding:9px 14px;border-radius:9px;
+  font-size:11px;opacity:0;pointer-events:none;transition:.25s
+}
+.toast.show{opacity:1}
+@media(max-width:700px){
+  body{padding:0;display:block}
+  .chat{width:100%;height:100dvh;min-height:0;border:0;border-radius:0;grid-template-columns:1fr}
+  .sidebar{display:none}
+  .chat.show-sidebar .sidebar{display:flex}
+  .chat.show-sidebar .main{display:none}
+  .mobile-back{display:grid}
+  .chat-head{padding:0 14px}
+  .messages{padding:20px 14px}
+  .composer-area{padding:10px}
+  .message{max-width:90%}
+}
+</style>
+</head>
+<body>
+
+<div class="chat" id="chat">
+  <aside class="sidebar">
+    <div class="side-head">
+      <div class="brand">
+        <strong>inbox<span>.</span></strong>
+        <button class="icon-btn" title="New conversation" onclick="newChat()">＋</button>
+      </div>
+      <div class="search">
+        <span>⌕</span>
+        <input id="search" placeholder="Search conversations..." oninput="filterContacts()">
+      </div>
+    </div>
+    <div class="section-label">Messages</div>
+    <div class="contacts" id="contacts"></div>
+    <div class="profile">
+      <div class="avatar purple">JD</div>
+      <div class="profile-info"><strong>James Davis</strong><small>Personal account</small></div>
+      <button class="icon-btn" onclick="toast('Profile settings')">⋯</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="chat-head">
+      <div class="person">
+        <button class="icon-btn mobile-back" onclick="toggleSidebar()">‹</button>
+        <div class="avatar purple" id="headAvatar">SC<span class="online"></span></div>
+        <div><strong id="headName">Sarah Chen</strong><small id="headStatus">● Online</small></div>
+      </div>
+      <div class="head-actions">
+        <button class="icon-btn" title="Search messages" onclick="searchMessages()">⌕</button>
+        <button class="icon-btn" title="Call" onclick="toast('Starting a call...')">♧</button>
+        <button class="icon-btn" title="More options" onclick="showChatMenu(event)">⋯</button>
+      </div>
+    </header>
+
+    <section class="messages" id="messages" aria-live="polite">
+      <div class="day">TODAY · 10:30 AM</div>
+      <div class="message">
+        <div class="avatar purple">SC</div>
+        <div class="bubble-wrap">
+          <div class="bubble">Hey James! How is the new project coming along?</div>
+          <div class="meta">10:30 AM</div>
+        </div>
+      </div>
+      <div class="message mine">
+        <div class="bubble-wrap">
+          <div class="bubble">It's looking great! Just putting the final touches on the design.</div>
+          <div class="meta">10:32 AM · ✓✓</div>
+        </div>
+      </div>
+      <div class="message">
+        <div class="avatar purple">SC</div>
+        <div class="bubble-wrap">
+          <div class="bubble">That's wonderful. I'd love to see the latest version when you get a chance!</div>
+          <div class="meta">10:34 AM</div>
+        </div>
+      </div>
+      <div class="message mine">
+        <div class="bubble-wrap">
+          <div class="bubble">Absolutely. I'll share it with you shortly.</div>
+          <div class="meta">10:35 AM · ✓✓</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="typing" id="typing">
+      Sarah is typing <span class="dots"><i></i><i></i><i></i></span>
+    </div>
+
+    <footer class="composer-area">
+      <div class="reply-preview" id="replyPreview">
+        <span id="replyText">Replying to message</span>
+        <button class="icon-btn" onclick="cancelReply()">×</button>
+      </div>
+      <div class="popup" id="emojiPopup">
+        <div class="emoji-grid" id="emojiGrid"></div>
+      </div>
+      <div class="composer">
+        <div class="composer-tools">
+          <button title="Attach file" onclick="document.getElementById('fileInput').click()">＋</button>
+          <button title="Emoji" onclick="toggleEmoji()">☺</button>
+        </div>
+        <textarea id="messageInput" rows="1" placeholder="Write a message..." aria-label="Write a message"></textarea>
+        <button class="send" title="Send message" onclick="sendMessage()">➤</button>
+      </div>
+      <input type="file" id="fileInput" hidden onchange="attachFile(event)">
+      <div class="toast" id="toast"></div>
+    </footer>
+  </main>
+</div>
+
+<script>
+const people=[
+ {name:"Sarah Chen",initials:"SC",color:"purple",time:"10:35 AM",preview:"Absolutely. I'll share it...",online:true,unread:0},
+ {name:"Alex Morgan",initials:"AM",color:"blue",time:"9:42 AM",preview:"That sounds like a great idea!",online:true,unread:2},
+ {name:"Olivia Wilson",initials:"OW",color:"orange",time:"Yesterday",preview:"Thanks for sending this over.",online:false,unread:0},
+ {name:"Daniel Kim",initials:"DK",color:"green",time:"Yesterday",preview:"Let's catch up tomorrow.",online:true,unread:0},
+ {name:"Emma Taylor",initials:"ET",color:"pink",time:"Monday",preview:"The files are ready.",online:false,unread:1}
+];
+
+let active=0,replying=null;
+const $=id=>document.getElementById(id);
+const messages=$("messages"),input=$("messageInput");
+
+function avatar(p,online=false){
+ return `<div class="avatar ${p.color}">${p.initials}${online&&p.online?'<span class="online"></span>':''}</div>`;
+}
+function renderContacts(){
+ $("contacts").innerHTML=people.map((p,i)=>`
+  <div class="contact ${i===active?'active':''}" onclick="selectPerson(${i})" data-name="${p.name.toLowerCase()}">
+   ${avatar(p,true)}
+   <div class="contact-info">
+    <div class="contact-top"><span class="contact-name">${p.name}</span><span class="contact-time">${p.time}</span></div>
+    <div class="contact-preview">${p.preview}</div>
+   </div>
+   ${p.unread?`<span class="unread">${p.unread}</span>`:''}
+  </div>`).join("");
+}
+function selectPerson(i){
+ active=i;const p=people[i];
+ $("headName").textContent=p.name;
+ $("headAvatar").textContent=p.initials;
+ $("headAvatar").className="avatar "+p.color;
+ if(p.online)$("headAvatar").innerHTML=p.initials+'<span class="online"></span>';
+ $("headStatus").textContent=p.online?"● Online":"Last seen recently";
+ p.unread=0;
+ renderContacts();
+ messages.innerHTML=`<div class="day">TODAY</div><div class="message">${avatar(p)}<div class="bubble-wrap"><div class="bubble">Hi James! Great to hear from you.</div><div class="meta">Just now</div></div></div>`;
+ $("chat").classList.remove("show-sidebar");
+}
+function filterContacts(){
+ const q=$("search").value.toLowerCase();
+ document.querySelectorAll(".contact").forEach(el=>{
+  el.style.display=el.dataset.name.includes(q)?"flex":"none";
+ });
+}
+function timeNow(){
+ return new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+}
+function escapeHTML(str){
+ return str.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function addMessage(content,mine=true,extra=""){
+ const p=people[active];
+ const div=document.createElement("div");
+ div.className="message"+(mine?" mine":"");
+ div.innerHTML=`
+  ${mine?"":avatar(p)}
+  <div class="bubble-wrap">
+   <div class="bubble">${content}${extra}</div>
+   <div class="meta">${timeNow()} ${mine?"· ✓✓":""}</div>
+  </div>`;
+ messages.appendChild(div);
+ messages.scrollTop=messages.scrollHeight;
+}
+function sendMessage(){
+ const value=input.value.trim();
+ if(!value)return;
+ addMessage(escapeHTML(value).replace(/\n/g,"<br>"));
+ input.value="";input.style.height="auto";
+ cancelReply();$("emojiPopup").classList.remove("show");
+ people[active].preview=value;
+ people[active].time=timeNow();renderContacts();
+ simulateReply();
+}
+function simulateReply(){
+ $("typing").classList.add("show");
+ setTimeout(()=>{
+  $("typing").classList.remove("show");
+  addMessage("Thanks for your message! I'll take a look and get back to you shortly.",false);
+ },1400);
+}
+input.addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage();}
+});
+input.addEventListener("input",()=>{
+ input.style.height="auto";
+ input.style.height=Math.min(input.scrollHeight,110)+"px";
+});
+function toggleEmoji(){
+ $("emojiPopup").classList.toggle("show");
+}
+const emojis=["😀","😂","😍","🥰","😊","😉","🔥","❤️","👍","👏","🎉","✨","🙏","🤝","💯","🚀","☕","💡"];
+$("emojiGrid").innerHTML=emojis.map(e=>`<button onclick="insertEmoji('${e}')">${e}</button>`).join("");
+function insertEmoji(e){
+ input.value+=e;input.focus();$("emojiPopup").classList.remove("show");
+}
+function attachFile(e){
+ const file=e.target.files[0];if(!file)return;
+ addMessage(`<div class="file"><span class="file-icon">📄</span><div><strong>${escapeHTML(file.name)}</strong><small>${(file.size/1024).toFixed(1)} KB</small></div></div>`);
+ toast("File added to demo conversation");
+ e.target.value="";
+}
+function searchMessages(){
+ const q=prompt("Search messages in this conversation:");
+ if(!q)return;
+ const found=[...messages.querySelectorAll(".bubble")].filter(el=>el.textContent.toLowerCase().includes(q.toLowerCase()));
+ toast(found.length?`${found.length} matching message(s) found`:"No matching messages");
+ found.forEach(el=>{el.style.outline="2px solid #9a8cff";setTimeout(()=>el.style.outline="",1800)});
+}
+function showChatMenu(e){
+ const choice=prompt("Conversation options:\n1. Clear conversation\n2. Export conversation");
+ if(choice==="1"&&confirm("Clear this conversation?"))messages.innerHTML="";
+ if(choice==="2"){
+  const text=[...messages.querySelectorAll(".bubble")].map(el=>el.innerText).join("\n\n");
+  const blob=new Blob([text],{type:"text/plain"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="conversation.txt";a.click();
+  URL.revokeObjectURL(a.href);
+ }
+}
+function newChat(){
+ const name=prompt("Enter a contact name:");
+ if(!name?.trim())return;
+ const initials=name.trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();
+ people.unshift({name:name.trim(),initials,color:"purple",time:"Now",preview:"Start a conversation",online:true,unread:0});
+ selectPerson(0);
+}
+function toggleSidebar(){$("chat").classList.toggle("show-sidebar");}
+function toast(message){
+ const el=$("toast");el.textContent=message;el.classList.add("show");
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>el.classList.remove("show"),2200);
+}
+function cancelReply(){
+ replying=null;$("replyPreview").classList.remove("show");
+}
+renderContacts();
+</script>
+</body>
+</html>
