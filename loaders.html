@@ -1,0 +1,619 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Premium Loading Components</title>
+
+<style>
+*{box-sizing:border-box}
+
+:root{
+  --bg:#f5f6fa;
+  --surface:#fff;
+  --text:#202438;
+  --muted:#9da3b3;
+  --line:#eceef4;
+  --primary:#7164e8;
+  --accent:#a99fff;
+}
+
+html,body{
+  width:100%;
+  height:100%;
+  margin:0;
+  overflow:hidden;
+}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:clamp(10px,2vw,24px);
+}
+
+.demo{
+  width:min(1200px,100%);
+  height:100%;
+  max-height:850px;
+  display:flex;
+  flex-direction:column;
+  gap:clamp(10px,1.5vh,17px);
+}
+
+.header{
+  flex-shrink:0;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+
+.heading h1{
+  font-size:clamp(17px,2vw,23px);
+  letter-spacing:-.8px;
+  margin:0;
+  font-weight:750;
+}
+
+.heading p{
+  font-size:11px;
+  color:var(--muted);
+  margin:5px 0 0;
+}
+
+.header-right{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.count{
+  background:#eeecff;
+  color:var(--primary);
+  padding:7px 11px;
+  border-radius:20px;
+  font-size:10px;
+  font-weight:700;
+}
+
+.refresh{
+  border:1px solid var(--line);
+  background:white;
+  color:#777e91;
+  width:32px;
+  height:32px;
+  border-radius:10px;
+  cursor:pointer;
+  font-size:16px;
+  transition:.2s;
+}
+
+.refresh:hover{
+  color:var(--primary);
+  background:#f3f1ff;
+  transform:rotate(45deg);
+}
+
+/* Main responsive grid */
+.loader-grid{
+  flex:1;
+  min-height:0;
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-template-rows:repeat(3,minmax(0,1fr));
+  gap:clamp(8px,1.3vw,15px);
+}
+
+.loader-card{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:15px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  align-items:center;
+  min-width:0;
+  min-height:0;
+  padding:clamp(9px,1.3vw,17px);
+  position:relative;
+  overflow:hidden;
+  transition:transform .25s,border-color .25s,box-shadow .25s;
+}
+
+.loader-card:hover{
+  transform:translateY(-2px);
+  border-color:#dedaff;
+  box-shadow:0 8px 24px rgba(52,45,120,.06);
+}
+
+.loader-stage{
+  flex:1;
+  width:100%;
+  min-height:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+}
+
+.card-info{
+  width:100%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:5px;
+  border-top:1px solid #f1f1f5;
+  padding-top:9px;
+}
+
+.card-info strong{
+  font-size:clamp(9px,1vw,11px);
+  font-weight:650;
+  white-space:nowrap;
+}
+
+.card-info span{
+  color:#adb1bd;
+  font-size:9px;
+  white-space:nowrap;
+}
+
+/* 01 - Classic spinner */
+.loader-spinner{
+  width:34px;
+  height:34px;
+  border:3px solid #eeeaff;
+  border-top-color:var(--primary);
+  border-radius:50%;
+  animation:spin .8s linear infinite;
+}
+
+@keyframes spin{
+  to{transform:rotate(360deg)}
+}
+
+/* 02 - Three dots */
+.loader-dots{
+  display:flex;
+  align-items:center;
+  gap:7px;
+}
+
+.loader-dots i{
+  width:9px;
+  height:9px;
+  background:var(--primary);
+  border-radius:50%;
+  animation:dotBounce .65s infinite alternate;
+}
+
+.loader-dots i:nth-child(2){animation-delay:.2s}
+.loader-dots i:nth-child(3){animation-delay:.4s}
+
+@keyframes dotBounce{
+  to{transform:translateY(-10px);opacity:.35}
+}
+
+/* 03 - Pulse */
+.loader-pulse{
+  width:35px;
+  height:35px;
+  border-radius:50%;
+  background:#8275f0;
+  animation:pulse 1.3s ease-out infinite;
+}
+
+@keyframes pulse{
+  0%{transform:scale(.55);opacity:.9;box-shadow:0 0 0 0 #8275f050}
+  100%{transform:scale(1);opacity:.4;box-shadow:0 0 0 17px #8275f000}
+}
+
+/* 04 - Equalizer bars */
+.loader-bars{
+  height:36px;
+  display:flex;
+  align-items:center;
+  gap:4px;
+}
+
+.loader-bars i{
+  width:4px;
+  height:12px;
+  border-radius:5px;
+  background:var(--primary);
+  animation:equalize .8s ease-in-out infinite;
+}
+
+.loader-bars i:nth-child(2){animation-delay:.1s}
+.loader-bars i:nth-child(3){animation-delay:.2s}
+.loader-bars i:nth-child(4){animation-delay:.3s}
+.loader-bars i:nth-child(5){animation-delay:.4s}
+
+@keyframes equalize{
+  0%,100%{height:8px;opacity:.5}
+  50%{height:31px;opacity:1}
+}
+
+/* 05 - Dual ring */
+.loader-dual{
+  width:39px;
+  height:39px;
+  position:relative;
+}
+
+.loader-dual:before,.loader-dual:after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border:3px solid transparent;
+  border-radius:50%;
+  border-top-color:#796be9;
+  border-bottom-color:#796be9;
+  animation:spin 1.2s linear infinite;
+}
+
+.loader-dual:after{
+  inset:7px;
+  border-top-color:#b8adff;
+  border-bottom-color:#b8adff;
+  animation-direction:reverse;
+  animation-duration:.8s;
+}
+
+/* 06 - Orbit */
+.loader-orbit{
+  width:43px;
+  height:43px;
+  position:relative;
+  border:1px solid #e9e5ff;
+  border-radius:50%;
+  animation:spin 2s linear infinite;
+}
+
+.loader-orbit:before{
+  content:"";
+  position:absolute;
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:var(--primary);
+  top:-4px;
+  left:17px;
+  box-shadow:0 0 12px #796be955;
+}
+
+.loader-orbit:after{
+  content:"";
+  position:absolute;
+  inset:9px;
+  background:#eeeaff;
+  border-radius:50%;
+}
+
+/* 07 - Progress bar */
+.loader-progress{
+  width:min(110px,85%);
+  height:6px;
+  border-radius:20px;
+  background:#eeedf6;
+  overflow:hidden;
+}
+
+.loader-progress i{
+  display:block;
+  width:38%;
+  height:100%;
+  border-radius:20px;
+  background:linear-gradient(90deg,#796be9,#b3aaff);
+  animation:progressMove 1.8s ease-in-out infinite;
+}
+
+@keyframes progressMove{
+  0%{transform:translateX(-110%)}
+  100%{transform:translateX(280%)}
+}
+
+/* 08 - Skeleton */
+.loader-skeleton{
+  width:82%;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+
+.skeleton-line{
+  height:7px;
+  border-radius:10px;
+  background:linear-gradient(90deg,#f0f0f6 25%,#e3e1f2 50%,#f0f0f6 75%);
+  background-size:200% 100%;
+  animation:shimmer 1.5s infinite linear;
+}
+
+.skeleton-line:first-child{width:75%;height:9px}
+.skeleton-line:nth-child(2){width:100%}
+.skeleton-line:nth-child(3){width:86%}
+.skeleton-line:nth-child(4){width:58%}
+
+@keyframes shimmer{
+  to{background-position:-200% 0}
+}
+
+/* 09 - Wave */
+.loader-wave{
+  display:flex;
+  align-items:center;
+  gap:4px;
+  height:35px;
+}
+
+.loader-wave i{
+  width:4px;
+  height:9px;
+  border-radius:5px;
+  background:#887aee;
+  animation:wave .9s ease-in-out infinite;
+}
+
+.loader-wave i:nth-child(2){animation-delay:.1s}
+.loader-wave i:nth-child(3){animation-delay:.2s}
+.loader-wave i:nth-child(4){animation-delay:.3s}
+.loader-wave i:nth-child(5){animation-delay:.4s}
+.loader-wave i:nth-child(6){animation-delay:.5s}
+.loader-wave i:nth-child(7){animation-delay:.6s}
+
+@keyframes wave{
+  0%,100%{height:7px;opacity:.5}
+  50%{height:30px;opacity:1}
+}
+
+/* 10 - Bouncing ball */
+.loader-bounce{
+  width:10px;
+  height:10px;
+  border-radius:50%;
+  background:var(--primary);
+  position:relative;
+  animation:ballBounce .7s ease-in infinite alternate;
+}
+
+.loader-bounce:after{
+  content:"";
+  position:absolute;
+  width:20px;
+  height:4px;
+  border-radius:50%;
+  background:#dedaf8;
+  top:20px;
+  left:-5px;
+  animation:ballShadow .7s ease-in infinite alternate;
+}
+
+@keyframes ballBounce{
+  to{transform:translateY(-22px)}
+}
+
+@keyframes ballShadow{
+  to{transform:scale(.5);opacity:.35}
+}
+
+/* 11 - Rotating squares */
+.loader-squares{
+  width:34px;
+  height:34px;
+  position:relative;
+  animation:spin 2s linear infinite;
+}
+
+.loader-squares i{
+  position:absolute;
+  width:12px;
+  height:12px;
+  border-radius:3px;
+  background:#7869e8;
+}
+
+.loader-squares i:nth-child(1){top:0;left:0}
+.loader-squares i:nth-child(2){top:0;right:0;opacity:.65}
+.loader-squares i:nth-child(3){bottom:0;right:0;opacity:.4}
+.loader-squares i:nth-child(4){bottom:0;left:0;opacity:.8}
+
+/* 12 - Shimmer card */
+.loader-shimmer{
+  width:82%;
+  height:42px;
+  border-radius:8px;
+  background:linear-gradient(100deg,#f0f0f6 20%,#e4e1f8 40%,#f0f0f6 60%);
+  background-size:200% 100%;
+  animation:shimmer 1.5s linear infinite;
+}
+
+/* Reduced motion accessibility */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:2s!important;
+    animation-iteration-count:1!important;
+    scroll-behavior:auto!important;
+  }
+}
+
+/* Responsive layouts */
+@media(max-width:900px){
+  .loader-grid{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    grid-template-rows:repeat(4,minmax(0,1fr));
+  }
+}
+
+@media(max-width:560px){
+  body{padding:9px}
+  .demo{gap:9px}
+  .heading p{font-size:9px}
+  .loader-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-rows:repeat(6,minmax(0,1fr));
+    gap:7px;
+  }
+  .loader-card{border-radius:11px;padding:8px}
+  .card-info{padding-top:6px}
+  .card-info span{font-size:8px}
+}
+
+@media(max-height:500px){
+  .demo{gap:6px}
+  .loader-card{padding:6px}
+  .card-info{padding-top:5px}
+}
+</style>
+</head>
+
+<body>
+<main class="demo">
+
+  <header class="header">
+    <div class="heading">
+      <h1>Loading Components</h1>
+      <p>A collection of modern, lightweight loading animations.</p>
+    </div>
+    <div class="header-right">
+      <span class="count">12 Components</span>
+      <button class="refresh" onclick="restartLoaders()" title="Restart animations">↻</button>
+    </div>
+  </header>
+
+  <section class="loader-grid">
+
+    <!-- 01 Classic Spinner -->
+    <article class="loader-card">
+      <div class="loader-stage">
+        <div class="loader-spinner" role="status" aria-label="Loading"></div>
+      </div>
+      <div class="card-info"><strong>Classic Spinner</strong><span>01 / 12</span></div>
+    </article>
+
+    <!-- 02 Three Dots -->
+    <article class="loader-card">
+      <div class="loader-stage">
+        <div class="loader-dots" role="status" aria-label="Loading">
+          <i></i><i></i><i></i>
+        </div>
+      </div>
+      <div class="card-info"><strong>Three Dots</strong><span>02 / 12</span></div>
+    </article>
+
+    <!-- 03 Pulse -->
+    <article class="loader-card">
+      <div class="loader-stage">
+        <div class="loader-pulse" role="status" aria-label="Loading"></div>
+      </div>
+      <div class="card-info"><strong>Pulse Loader</strong><span>03 / 12</span></div>
+    </article>
+
+    <!-- 04 Equalizer -->
+    <article class="loader-card">
+      <div class="loader-stage">
+        <div class="loader-bars" role="status" aria-label="Loading">
+          <i></i><i></i><i></i><i></i><i></i>
+        </div>
+      </div>
+      <div class="card-info"><strong>Equalizer Bars</strong><span>04 / 12</span></div>
+    </article>
+
+    <!-- 05 Dual Ring -->
+    <article class="loader-card">
+      <div class="loader-stage">
+        <div class="loader-dual" role="status" aria-label="Loading"></div>
+      </div>
+      <div class="card-info"><strong>Dual Ring</strong><span>05 / 12</span></div>
+    </article>
+
+    <!-- 06 Orbit -->
+    <article class="loader-card">
+      <div class="loader-stage">
+        <div class="loader-orbit" role="status" aria-label="Loading"></div>
+      </div>
+      <div class="card-info"><strong>Orbit Loader</strong><span>06 / 12</span></div>
+    </article>
+
+    <!-- 07 Progress -->
+    <article class="loader-card">
+      <div class="loader-stage">
+        <div class="loader-progress" role="status" aria-label="Loading">
+          <i></i>
+        </div>
+      </div>
+      <div class="card-info"><strong>Progress Bar</strong><span>07 / 12</span></div>
+    </article>
+
+    <!-- 08 Skeleton -->
+    <article class="loader-card">
+      <div class="loader-stage">
+        <div class="loader-skeleton" role="status" aria-label="Loading">
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line"></div>
+        </div>
+      </div>
+      <div class="card-info"><strong>Skeleton Loader</strong><span>08 / 12</span></div>
+    </article>
+
+    <!-- 09 Wave -->
+    <article class="loader-card">
+      <div class="loader-stage">
+        <div class="loader-wave" role="status" aria-label="Loading">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+      </div>
+      <div class="card-info"><strong>Wave Loader</strong><span>09 / 12</span></div>
+    </article>
+
+    <!-- 10 Bouncing Ball -->
+    <article class="loader-card">
+      <div class="loader-stage">
+        <div class="loader-bounce" role="status" aria-label="Loading"></div>
+      </div>
+      <div class="card-info"><strong>Bouncing Ball</strong><span>10 / 12</span></div>
+    </article>
+
+    <!-- 11 Rotating Squares -->
+    <article class="loader-card">
+      <div class="loader-stage">
+        <div class="loader-squares" role="status" aria-label="Loading">
+          <i></i><i></i><i></i><i></i>
+        </div>
+      </div>
+      <div class="card-info"><strong>Rotating Squares</strong><span>11 / 12</span></div>
+    </article>
+
+    <!-- 12 Shimmer -->
+    <article class="loader-card">
+      <div class="loader-stage">
+        <div class="loader-shimmer" role="status" aria-label="Loading"></div>
+      </div>
+      <div class="card-info"><strong>Shimmer Loader</strong><span>12 / 12</span></div>
+    </article>
+
+  </section>
+</main>
+
+<script>
+/* Restart all CSS animations independently */
+function restartLoaders(){
+  const loaders=document.querySelectorAll(
+    '.loader-stage > div'
+  );
+
+  loaders.forEach(loader=>{
+    loader.style.animation='none';
+    void loader.offsetWidth;
+    loader.style.animation='';
+  });
+}
+</script>
+</body>
+</html>
