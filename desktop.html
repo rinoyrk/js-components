@@ -1,0 +1,859 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Glass Desktop Experience</title>
+
+<style>
+*{box-sizing:border-box}
+
+:root{
+  --glass:rgba(255,255,255,.16);
+  --glass-strong:rgba(255,255,255,.25);
+  --border:rgba(255,255,255,.3);
+  --text:#fff;
+  --muted:rgba(255,255,255,.68);
+  --shadow:0 18px 55px rgba(12,22,48,.25);
+}
+
+html,body{
+  width:100%;
+  height:100%;
+  margin:0;
+  overflow:hidden;
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color:var(--text);
+}
+
+button{font:inherit;cursor:pointer}
+
+/* DESKTOP */
+.desktop{
+  position:relative;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 20% 15%,#9c9de8 0,transparent 40%),
+    radial-gradient(ellipse at 85% 30%,#54a5bc 0,transparent 38%),
+    radial-gradient(ellipse at 50% 100%,#394e94 0,transparent 55%),
+    linear-gradient(135deg,#273e78,#6377b7 50%,#263d71);
+}
+
+/* Ambient background */
+.desktop:before{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:
+    radial-gradient(circle at 50% 45%,rgba(255,255,255,.16),transparent 35%),
+    linear-gradient(120deg,transparent 30%,rgba(255,255,255,.07),transparent 65%);
+}
+
+/* Desktop labels */
+.desktop-info{
+  position:absolute;
+  top:24px;
+  left:28px;
+  z-index:1;
+  pointer-events:none;
+}
+
+.desktop-info h1{
+  margin:0;
+  font-size:clamp(20px,3vw,30px);
+  font-weight:650;
+  letter-spacing:-1.2px;
+  text-shadow:0 2px 15px #1d285b50;
+}
+
+.desktop-info p{
+  margin:5px 0;
+  font-size:11px;
+  color:rgba(255,255,255,.7);
+}
+
+.clock{
+  position:absolute;
+  top:25px;
+  right:28px;
+  text-align:right;
+  z-index:1;
+  text-shadow:0 2px 10px #17234c50;
+}
+
+.clock strong{display:block;font-size:19px;font-weight:600}
+.clock span{font-size:10px;color:var(--muted)}
+
+/* WINDOW SYSTEM */
+.window{
+  position:absolute;
+  display:flex;
+  flex-direction:column;
+  min-width:230px;
+  min-height:150px;
+  overflow:hidden;
+  border:1px solid var(--border);
+  border-radius:13px;
+  background:rgba(255,255,255,.17);
+  backdrop-filter:blur(28px) saturate(155%);
+  -webkit-backdrop-filter:blur(28px) saturate(155%);
+  box-shadow:
+    0 20px 55px rgba(12,24,55,.24),
+    inset 0 1px 0 rgba(255,255,255,.28);
+  color:white;
+  transition:box-shadow .2s,border-color .2s;
+  animation:windowIn .35s ease both;
+}
+
+@keyframes windowIn{
+  from{opacity:0;transform:scale(.96) translateY(8px)}
+  to{opacity:1;transform:scale(1) translateY(0)}
+}
+
+.window:hover{
+  border-color:rgba(255,255,255,.48);
+  box-shadow:0 24px 65px rgba(12,24,55,.3),inset 0 1px 0 #ffffff50;
+}
+
+.window.active{border-color:rgba(255,255,255,.58)}
+
+.window.maximized{
+  border-radius:0;
+  transition:none;
+}
+
+.window.minimizing{
+  opacity:0;
+  transform:scale(.7) translateY(80px);
+  pointer-events:none;
+  transition:.25s;
+}
+
+.window.hidden{display:none}
+
+/* Window titlebar */
+.titlebar{
+  height:39px;
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 9px 0 14px;
+  background:rgba(255,255,255,.12);
+  border-bottom:1px solid rgba(255,255,255,.15);
+  cursor:grab;
+  user-select:none;
+  touch-action:none;
+}
+
+.titlebar:active{cursor:grabbing}
+
+.window-title{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  font-size:11px;
+  font-weight:600;
+  color:rgba(255,255,255,.95);
+}
+
+.app-icon{
+  width:19px;
+  height:19px;
+  border-radius:6px;
+  display:grid;
+  place-items:center;
+  background:rgba(255,255,255,.2);
+  font-size:11px;
+}
+
+.window-controls{display:flex;gap:5px}
+
+.win-btn{
+  width:25px;
+  height:24px;
+  border:0;
+  border-radius:6px;
+  background:transparent;
+  color:white;
+  display:grid;
+  place-items:center;
+  font-size:13px;
+  transition:.15s;
+}
+
+.win-btn:hover{background:rgba(255,255,255,.2)}
+.win-btn.close:hover{background:#e75e6b}
+
+/* Window content */
+.window-body{
+  padding:16px;
+  flex:1;
+  min-height:0;
+  overflow:auto;
+  scrollbar-width:thin;
+  scrollbar-color:#ffffff45 transparent;
+}
+
+.window-body::-webkit-scrollbar{width:5px}
+.window-body::-webkit-scrollbar-thumb{
+  background:#ffffff45;border-radius:10px
+}
+
+.welcome{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-bottom:14px;
+}
+
+.welcome-icon{
+  width:42px;
+  height:42px;
+  border-radius:13px;
+  display:grid;
+  place-items:center;
+  font-size:20px;
+  background:rgba(255,255,255,.2);
+}
+
+.welcome h2{font-size:15px;margin:0 0 4px}
+.welcome p{font-size:10px;margin:0;color:var(--muted)}
+
+.glass-card{
+  background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:10px;
+  padding:12px;
+  margin-bottom:9px;
+}
+
+.glass-card strong{font-size:11px}
+.glass-card p{
+  font-size:10px;
+  line-height:1.6;
+  color:var(--muted);
+  margin:5px 0 0;
+}
+
+.stat-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:9px;
+}
+
+.stat{
+  background:rgba(255,255,255,.13);
+  border-radius:10px;
+  padding:12px;
+}
+
+.stat span{display:block;font-size:9px;color:var(--muted)}
+.stat strong{display:block;font-size:19px;margin-top:5px}
+
+.primary-btn{
+  border:1px solid rgba(255,255,255,.3);
+  border-radius:8px;
+  padding:8px 13px;
+  color:white;
+  font-size:10px;
+  background:rgba(255,255,255,.2);
+  transition:.2s;
+}
+
+.primary-btn:hover{background:rgba(255,255,255,.35)}
+
+/* Notes window */
+.note-input{
+  width:100%;
+  height:100%;
+  min-height:90px;
+  resize:none;
+  outline:none;
+  border:0;
+  background:transparent;
+  color:white;
+  font:12px/1.8 inherit;
+}
+
+.note-input::placeholder{color:#ffffff85}
+
+/* File explorer */
+.file-list{display:grid;gap:7px}
+
+.file-item{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:9px;
+  background:rgba(255,255,255,.1);
+  border-radius:8px;
+  font-size:10px;
+}
+
+.file-item span:first-child{font-size:18px}
+.file-item small{display:block;color:var(--muted);margin-top:3px}
+
+/* Gallery */
+.gallery{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:8px;
+}
+
+.gallery-item{
+  height:74px;
+  border-radius:9px;
+  background:linear-gradient(135deg,#b5a6ef,#548eaf);
+}
+
+.gallery-item:nth-child(2){
+  background:linear-gradient(135deg,#f0c5aa,#b87595)
+}
+.gallery-item:nth-child(3){
+  background:linear-gradient(135deg,#77c7c2,#4874aa)
+}
+.gallery-item:nth-child(4){
+  background:linear-gradient(135deg,#d6c78e,#7b87ba)
+}
+
+/* Floating dock */
+.dock-area{
+  position:absolute;
+  z-index:10000;
+  left:50%;
+  bottom:15px;
+  transform:translateX(-50%);
+  max-width:calc(100% - 24px);
+  padding:7px;
+  border:1px solid rgba(255,255,255,.28);
+  border-radius:17px;
+  background:rgba(255,255,255,.18);
+  backdrop-filter:blur(30px) saturate(160%);
+  -webkit-backdrop-filter:blur(30px) saturate(160%);
+  box-shadow:0 12px 40px rgba(14,22,52,.25),inset 0 1px 0 #ffffff40;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+
+.dock-item{
+  width:44px;
+  height:44px;
+  flex-shrink:0;
+  border:1px solid transparent;
+  border-radius:12px;
+  background:rgba(255,255,255,.15);
+  color:white;
+  font-size:20px;
+  display:grid;
+  place-items:center;
+  position:relative;
+  transition:transform .2s,background .2s;
+}
+
+.dock-item:hover{
+  transform:translateY(-7px) scale(1.09);
+  background:rgba(255,255,255,.32);
+}
+
+.dock-item.open:after{
+  content:"";
+  position:absolute;
+  bottom:-5px;
+  width:4px;
+  height:4px;
+  background:white;
+  border-radius:50%;
+}
+
+.dock-divider{
+  width:1px;
+  height:28px;
+  background:#ffffff50;
+  margin:0 3px;
+}
+
+.dock-item .tooltip{
+  position:absolute;
+  bottom:55px;
+  left:50%;
+  transform:translateX(-50%) translateY(5px);
+  padding:6px 9px;
+  border-radius:6px;
+  background:rgba(25,32,55,.8);
+  color:white;
+  font-size:9px;
+  white-space:nowrap;
+  opacity:0;
+  pointer-events:none;
+  transition:.2s;
+}
+
+.dock-item:hover .tooltip{
+  opacity:1;
+  transform:translateX(-50%) translateY(0);
+}
+
+/* Contextual feedback */
+.notification{
+  position:absolute;
+  z-index:10001;
+  top:70px;
+  right:22px;
+  padding:11px 15px;
+  border:1px solid #ffffff40;
+  border-radius:10px;
+  background:rgba(255,255,255,.2);
+  backdrop-filter:blur(20px);
+  font-size:11px;
+  opacity:0;
+  transform:translateY(-8px);
+  transition:.25s;
+  pointer-events:none;
+}
+
+.notification.show{opacity:1;transform:translateY(0)}
+
+/* Smaller displays */
+@media(max-width:700px){
+  .desktop-info{top:14px;left:15px}
+  .clock{top:15px;right:15px}
+  .window{
+    max-width:calc(100% - 20px);
+    max-height:calc(100% - 105px);
+  }
+  .dock-area{bottom:9px;gap:4px;padding:6px}
+  .dock-item{width:38px;height:38px;font-size:17px}
+  .dock-divider{height:23px}
+}
+
+@media(max-width:420px){
+  .dock-item{width:34px;height:36px}
+  .dock-area{gap:3px}
+  .desktop-info p{font-size:9px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;
+    transition-duration:.01ms!important;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="desktop" id="desktop">
+
+  <div class="desktop-info">
+    <h1>Workspace</h1>
+    <p>Your space. Your workflow.</p>
+  </div>
+
+  <div class="clock">
+    <strong id="clockTime">10:30</strong>
+    <span id="clockDate">Monday, December 1</span>
+  </div>
+
+  <div class="notification" id="notification"></div>
+
+  <!-- WINDOW 1: WELCOME -->
+  <section class="window active" id="window-home"
+    style="left:7%;top:16%;width:340px;height:265px;z-index:5">
+
+    <header class="titlebar">
+      <div class="window-title">
+        <span class="app-icon">✦</span> Welcome
+      </div>
+      <div class="window-controls">
+        <button class="win-btn minimize" title="Minimize">−</button>
+        <button class="win-btn maximize" title="Maximize">□</button>
+        <button class="win-btn close" title="Close">×</button>
+      </div>
+    </header>
+
+    <div class="window-body">
+      <div class="welcome">
+        <div class="welcome-icon">✧</div>
+        <div>
+          <h2>Good to see you!</h2>
+          <p>Your desktop is ready.</p>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <strong>A beautiful space to create.</strong>
+        <p>Move your windows around, explore your apps, and arrange your workspace exactly how you like it.</p>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat"><span>Workspace</span><strong>Active</strong></div>
+        <div class="stat"><span>Experience</span><strong>01</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WINDOW 2: FILES -->
+  <section class="window" id="window-files"
+    style="left:36%;top:12%;width:310px;height:290px;z-index:4">
+
+    <header class="titlebar">
+      <div class="window-title">
+        <span class="app-icon">📁</span> File Explorer
+      </div>
+      <div class="window-controls">
+        <button class="win-btn minimize" title="Minimize">−</button>
+        <button class="win-btn maximize" title="Maximize">□</button>
+        <button class="win-btn close" title="Close">×</button>
+      </div>
+    </header>
+
+    <div class="window-body">
+      <div class="welcome">
+        <div>
+          <h2>My Files</h2>
+          <p>Browse your workspace</p>
+        </div>
+      </div>
+
+      <div class="file-list">
+        <div class="file-item"><span>📂</span><div>Projects<small>12 items</small></div></div>
+        <div class="file-item"><span>🖼️</span><div>Images<small>48 items</small></div></div>
+        <div class="file-item"><span>📄</span><div>Documents<small>8 items</small></div></div>
+        <div class="file-item"><span>🎵</span><div>Media<small>24 items</small></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WINDOW 3: NOTES -->
+  <section class="window" id="window-notes"
+    style="left:55%;top:38%;width:270px;height:220px;z-index:6">
+
+    <header class="titlebar">
+      <div class="window-title">
+        <span class="app-icon">✎</span> Quick Notes
+      </div>
+      <div class="window-controls">
+        <button class="win-btn minimize" title="Minimize">−</button>
+        <button class="win-btn maximize" title="Maximize">□</button>
+        <button class="win-btn close" title="Close">×</button>
+      </div>
+    </header>
+
+    <div class="window-body">
+      <textarea class="note-input" placeholder="Write something beautiful..."></textarea>
+    </div>
+  </section>
+
+  <!-- WINDOW 4: GALLERY -->
+  <section class="window" id="window-gallery"
+    style="left:20%;top:53%;width:285px;height:225px;z-index:3">
+
+    <header class="titlebar">
+      <div class="window-title">
+        <span class="app-icon">▧</span> Gallery
+      </div>
+      <div class="window-controls">
+        <button class="win-btn minimize" title="Minimize">−</button>
+        <button class="win-btn maximize" title="Maximize">□</button>
+        <button class="win-btn close" title="Close">×</button>
+      </div>
+    </header>
+
+    <div class="window-body">
+      <h2 style="font-size:13px;margin:0 0 12px">Featured collection</h2>
+      <div class="gallery">
+        <div class="gallery-item"></div>
+        <div class="gallery-item"></div>
+        <div class="gallery-item"></div>
+        <div class="gallery-item"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DOCK -->
+  <nav class="dock-area" id="dock" aria-label="Application dock">
+    <button class="dock-item" data-window="window-home" title="Welcome">
+      ✦<span class="tooltip">Welcome</span>
+    </button>
+    <button class="dock-item" data-window="window-files" title="Files">
+      📁<span class="tooltip">Files</span>
+    </button>
+    <button class="dock-item" data-window="window-notes" title="Notes">
+      ✎<span class="tooltip">Notes</span>
+    </button>
+    <button class="dock-item" data-window="window-gallery" title="Gallery">
+      ▧<span class="tooltip">Gallery</span>
+    </button>
+    <span class="dock-divider"></span>
+    <button class="dock-item" id="addWindow" title="New window">
+      ＋<span class="tooltip">New window</span>
+    </button>
+  </nav>
+
+</div>
+
+<script>
+const desktop=document.getElementById("desktop");
+const dock=document.getElementById("dock");
+let highestZ=10;
+let dragState=null;
+let notificationTimer=null;
+
+const windows=()=>[...document.querySelectorAll(".window")];
+
+function bringToFront(win){
+  highestZ++;
+  win.style.zIndex=highestZ;
+  windows().forEach(w=>w.classList.toggle("active",w===win));
+}
+
+function notify(message){
+  const el=document.getElementById("notification");
+  el.textContent=message;
+  el.classList.add("show");
+  clearTimeout(notificationTimer);
+  notificationTimer=setTimeout(()=>el.classList.remove("show"),1800);
+}
+
+/* Window controls */
+function setupWindow(win){
+  const titlebar=win.querySelector(".titlebar");
+  const minimize=win.querySelector(".minimize");
+  const maximize=win.querySelector(".maximize");
+  const close=win.querySelector(".close");
+
+  win.addEventListener("pointerdown",()=>bringToFront(win));
+
+  titlebar.addEventListener("pointerdown",e=>{
+    if(e.target.closest("button"))return;
+    if(win.classList.contains("maximized"))return;
+
+    bringToFront(win);
+
+    const rect=win.getBoundingClientRect();
+
+    dragState={
+      win,
+      pointerId:e.pointerId,
+      startX:e.clientX,
+      startY:e.clientY,
+      left:rect.left,
+      top:rect.top
+    };
+
+    titlebar.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+
+  titlebar.addEventListener("pointermove",e=>{
+    if(!dragState||dragState.win!==win)return;
+
+    const bounds=desktop.getBoundingClientRect();
+    const rect=win.getBoundingClientRect();
+
+    let x=dragState.left+(e.clientX-dragState.startX);
+    let y=dragState.top+(e.clientY-dragState.startY);
+
+    x=Math.max(0,Math.min(x,bounds.width-rect.width));
+    y=Math.max(0,Math.min(y,bounds.height-50));
+
+    win.style.left=x+"px";
+    win.style.top=y+"px";
+  });
+
+  function stopDrag(e){
+    if(dragState?.win===win){
+      dragState=null;
+    }
+  }
+
+  titlebar.addEventListener("pointerup",stopDrag);
+  titlebar.addEventListener("pointercancel",stopDrag);
+  titlebar.addEventListener("lostpointercapture",stopDrag);
+
+  minimize.addEventListener("click",()=>minimizeWindow(win));
+  maximize.addEventListener("click",()=>maximizeWindow(win));
+  close.addEventListener("click",()=>closeWindow(win));
+}
+
+windows().forEach(setupWindow);
+
+/* Dock state */
+function updateDock(){
+  dock.querySelectorAll("[data-window]").forEach(btn=>{
+    const win=document.getElementById(btn.dataset.window);
+    btn.classList.toggle("open",!!win&&!win.classList.contains("hidden"));
+  });
+}
+
+/* Minimize */
+function minimizeWindow(win){
+  win.classList.add("minimizing");
+
+  setTimeout(()=>{
+    win.classList.add("hidden");
+    win.classList.remove("minimizing");
+    updateDock();
+  },220);
+}
+
+/* Restore */
+function restoreWindow(win){
+  win.classList.remove("hidden","minimizing");
+  bringToFront(win);
+  updateDock();
+}
+
+/* Close */
+function closeWindow(win){
+  win.classList.add("hidden");
+  win.classList.remove("maximized","minimizing");
+  win.dataset.maximized="false";
+  win.style.left=win.dataset.oldLeft||win.style.left;
+  win.style.top=win.dataset.oldTop||win.style.top;
+  win.style.width=win.dataset.oldWidth||win.style.width;
+  win.style.height=win.dataset.oldHeight||win.style.height;
+  updateDock();
+}
+
+/* Maximize / restore */
+function maximizeWindow(win){
+  if(win.classList.contains("maximized")){
+    win.classList.remove("maximized");
+
+    win.style.left=win.dataset.oldLeft;
+    win.style.top=win.dataset.oldTop;
+    win.style.width=win.dataset.oldWidth;
+    win.style.height=win.dataset.oldHeight;
+
+    win.dataset.maximized="false";
+  }else{
+    win.dataset.oldLeft=win.style.left;
+    win.dataset.oldTop=win.style.top;
+    win.dataset.oldWidth=win.style.width;
+    win.dataset.oldHeight=win.style.height;
+
+    win.classList.add("maximized");
+    win.style.left="0";
+    win.style.top="0";
+    win.style.width="100%";
+    win.style.height="100%";
+    bringToFront(win);
+    win.dataset.maximized="true";
+  }
+}
+
+/* Dock interactions */
+dock.querySelectorAll("[data-window]").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    const win=document.getElementById(btn.dataset.window);
+    if(!win)return;
+
+    if(!win.classList.contains("hidden")&&win.classList.contains("active")){
+      minimizeWindow(win);
+    }else{
+      restoreWindow(win);
+    }
+  });
+});
+
+/* Add a new independent window */
+let newWindowCount=0;
+
+document.getElementById("addWindow").addEventListener("click",()=>{
+  newWindowCount++;
+
+  const id="window-new-"+newWindowCount;
+  const win=document.createElement("section");
+  win.className="window active";
+  win.id=id;
+
+  const offset=(newWindowCount*24)%120;
+
+  win.style.cssText=`
+    left:${Math.max(5,32-offset/2)}%;
+    top:${Math.max(10,22+offset/2)}%;
+    width:290px;
+    height:210px;
+    z-index:${++highestZ};
+  `;
+
+  win.innerHTML=`
+    <header class="titlebar">
+      <div class="window-title">
+        <span class="app-icon">✧</span> New Window ${newWindowCount}
+      </div>
+      <div class="window-controls">
+        <button class="win-btn minimize" title="Minimize">−</button>
+        <button class="win-btn maximize" title="Maximize">□</button>
+        <button class="win-btn close" title="Close">×</button>
+      </div>
+    </header>
+    <div class="window-body">
+      <div class="welcome">
+        <div class="welcome-icon">✦</div>
+        <div>
+          <h2>Your new window</h2>
+          <p>Independent and ready to use.</p>
+        </div>
+      </div>
+      <div class="glass-card">
+        <strong>Make yourself at home.</strong>
+        <p>Drag this window, resize is not enabled in this demo, minimize it, or maximize it to fill your desktop.</p>
+      </div>
+    </div>
+  `;
+
+  desktop.appendChild(win);
+  setupWindow(win);
+  bringToFront(win);
+
+  const btn=document.createElement("button");
+  btn.className="dock-item open";
+  btn.dataset.window=id;
+  btn.innerHTML=`✧<span class="tooltip">Window ${newWindowCount}</span>`;
+  btn.addEventListener("click",()=>{
+    if(!win.classList.contains("hidden")&&win.classList.contains("active")){
+      minimizeWindow(win);
+    }else{
+      restoreWindow(win);
+    }
+  });
+
+  dock.insertBefore(btn,document.getElementById("addWindow").previousElementSibling);
+  updateDock();
+  notify("New window created");
+});
+
+/* Desktop clock */
+function updateClock(){
+  const now=new Date();
+  document.getElementById("clockTime").textContent=
+    now.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+  document.getElementById("clockDate").textContent=
+    now.toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"});
+}
+updateClock();
+setInterval(updateClock,30000);
+
+/* Keep maximized windows sized to the viewport */
+window.addEventListener("resize",()=>{
+  windows().forEach(win=>{
+    if(win.classList.contains("maximized")){
+      win.style.width="100%";
+      win.style.height="100%";
+    }
+  });
+});
+
+updateDock();
+</script>
+</body>
+</html>
