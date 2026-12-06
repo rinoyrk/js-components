@@ -1,0 +1,703 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Modern Form Components</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#f5f6fa;
+  --surface:#fff;
+  --ink:#202438;
+  --muted:#9299aa;
+  --line:#eceef3;
+  --accent:#7465e8;
+  --accent-light:#f0eeff;
+  --green:#32ad80;
+}
+html,body{width:100%;height:100%;margin:0;overflow:hidden}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  display:flex;align-items:center;justify-content:center;
+  padding:clamp(9px,1.7vw,22px)
+}
+button{font:inherit;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{
+  outline:3px solid #a99fff;outline-offset:3px
+}
+.app{
+  width:min(1250px,100%);
+  height:100%;
+  max-height:850px;
+  display:flex;flex-direction:column;gap:12px
+}
+.header{
+  display:flex;justify-content:space-between;align-items:center;
+  flex-shrink:0;gap:12px
+}
+.heading h1{
+  margin:0;font-size:clamp(18px,2.2vw,25px);
+  letter-spacing:-1px;font-weight:750
+}
+.heading p{margin:5px 0 0;font-size:11px;color:var(--muted)}
+.header-right{display:flex;align-items:center;gap:9px}
+.count{
+  background:var(--accent-light);color:var(--accent);
+  padding:8px 12px;border-radius:20px;font-size:10px;font-weight:700
+}
+.reset{
+  border:1px solid var(--line);background:white;color:#777;
+  width:34px;height:34px;border-radius:10px;font-size:16px
+}
+.reset:hover{color:var(--accent);background:var(--accent-light)}
+.grid{
+  flex:1;min-height:0;
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-template-rows:repeat(3,minmax(0,1fr));
+  gap:11px
+}
+.component{
+  min-width:0;min-height:0;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:15px;
+  padding:clamp(10px,1.2vw,16px);
+  display:flex;flex-direction:column;
+  overflow:hidden;gap:10px;
+  transition:.2s
+}
+.component:hover{
+  border-color:#ddd8ff;
+  box-shadow:0 8px 24px #3830800a
+}
+.component-head{
+  display:flex;justify-content:space-between;align-items:center;gap:5px
+}
+.component-head strong{font-size:11px;font-weight:700}
+.number{font-size:9px;color:#b4b7c3}
+.description{font-size:9px;color:var(--muted);margin-top:-6px}
+.control{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
+.selected-note{font-size:9px;color:var(--accent);font-weight:650;margin-top:6px}
+
+/* 01 Project type cards */
+.project-options{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.project-option{
+  border:1px solid var(--line);background:#fff;border-radius:10px;
+  padding:10px 3px 8px;text-align:center;color:#777;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  transition:.2s;min-width:0
+}
+.project-option .emoji{font-size:20px}
+.project-option span:last-child{font-size:9px}
+.project-option.active{
+  border-color:var(--accent);background:var(--accent-light);
+  color:var(--accent);box-shadow:inset 0 0 0 1px #7465e822
+}
+
+/* 02 Budget slider */
+.budget-top{display:flex;justify-content:space-between;align-items:center}
+.budget-value{font-size:23px;font-weight:750;letter-spacing:-1px}
+.budget-value small{font-size:10px;color:var(--muted);font-weight:500}
+.range-track{
+  height:7px;border-radius:20px;background:#eeedf5;
+  position:relative;margin:16px 3px 10px;cursor:pointer;touch-action:none
+}
+.range-fill{
+  position:absolute;inset:0 auto 0 0;width:45%;
+  background:linear-gradient(90deg,#9488f1,#6657df);
+  border-radius:20px
+}
+.range-thumb{
+  position:absolute;left:45%;top:50%;
+  width:19px;height:19px;border-radius:50%;
+  background:white;border:5px solid var(--accent);
+  transform:translate(-50%,-50%);
+  box-shadow:0 2px 7px #7465e844;
+  cursor:grab
+}
+.range-labels{display:flex;justify-content:space-between;color:#a6aab7;font-size:9px}
+
+/* 03 Priority selector */
+.priority-options{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.priority{
+  border:1px solid var(--line);background:#fff;
+  padding:10px 2px;border-radius:9px;font-size:9px;color:#858b9a;
+  transition:.2s
+}
+.priority.active{color:white;border-color:transparent}
+.priority[data-value="Low"].active{background:#48b58d}
+.priority[data-value="Normal"].active{background:#8274e9}
+.priority[data-value="High"].active{background:#ed8d6b}
+
+/* 04 Date selector */
+.date-options{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.date-option{
+  border:1px solid var(--line);background:#fff;border-radius:9px;
+  padding:8px 1px;color:#838999;display:flex;flex-direction:column;
+  align-items:center;gap:5px;min-width:0
+}
+.date-option span{font-size:8px}
+.date-option strong{font-size:13px}
+.date-option.active{background:var(--accent);border-color:var(--accent);color:white}
+.date-footer{display:flex;justify-content:space-between;align-items:center}
+.date-footer span{font-size:9px;color:var(--muted)}
+.date-footer button{border:0;background:none;color:var(--accent);font-size:10px;font-weight:650}
+
+/* 05 Time slots */
+.time-options{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.time-option{
+  border:1px solid var(--line);border-radius:8px;
+  background:#fff;padding:9px 2px;font-size:9px;color:#818797
+}
+.time-option.active{background:var(--accent-light);border-color:var(--accent);color:var(--accent);font-weight:700}
+.time-option:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+
+/* 06 Team size stepper */
+.stepper{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.stepper-button{
+  width:37px;height:37px;border:1px solid var(--line);
+  border-radius:11px;background:white;color:#6f62dc;font-size:20px
+}
+.stepper-button:hover{background:var(--accent-light)}
+.stepper-value{text-align:center}
+.stepper-value strong{display:block;font-size:25px;letter-spacing:-1px}
+.stepper-value span{font-size:9px;color:var(--muted)}
+.stepper-caption{text-align:center;font-size:9px;color:var(--muted);margin-top:7px}
+
+/* 07 Feature chips */
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-content:center}
+.chip{
+  border:1px solid var(--line);border-radius:20px;
+  background:#fff;color:#858b9b;padding:7px 10px;font-size:9px;
+  transition:.2s
+}
+.chip.active{background:var(--accent-light);border-color:#d9d3ff;color:var(--accent)}
+.chip.active:before{content:"✓ ";font-weight:700}
+
+/* 08 Color selection */
+.colors{display:flex;align-items:center;justify-content:space-around;gap:6px}
+.color-choice{
+  width:29px;height:29px;border:3px solid white;border-radius:50%;
+  box-shadow:0 0 0 1px #e6e7ed;position:relative
+}
+.color-choice.active{box-shadow:0 0 0 2px var(--accent)}
+.color-choice.active:after{
+  content:"✓";position:absolute;inset:0;display:grid;place-items:center;
+  color:white;font-size:12px;text-shadow:0 1px 3px #333
+}
+
+/* 09 Toggle cards */
+.toggle-list{display:grid;gap:8px}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.toggle-label strong{font-size:10px;display:block}
+.toggle-label span{font-size:8px;color:var(--muted)}
+.toggle{
+  width:38px;height:21px;border:0;border-radius:20px;
+  background:#e4e5eb;padding:3px;flex-shrink:0;transition:.2s
+}
+.toggle i{
+  display:block;width:15px;height:15px;border-radius:50%;
+  background:white;box-shadow:0 1px 3px #0002;transition:.2s
+}
+.toggle.active{background:var(--accent)}
+.toggle.active i{transform:translateX(17px)}
+
+/* 10 Upload dropzone */
+.dropzone{
+  border:1.5px dashed #d9d7e9;background:#faf9ff;
+  border-radius:11px;flex:1;min-height:0;
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center;gap:6px;
+  cursor:pointer;transition:.2s;padding:7px
+}
+.dropzone:hover,.dropzone.dragover{
+  border-color:var(--accent);background:var(--accent-light)
+}
+.upload-icon{
+  width:31px;height:31px;border-radius:10px;
+  background:#eeebff;color:var(--accent);
+  display:grid;place-items:center;font-size:17px
+}
+.dropzone strong{font-size:10px}
+.dropzone small{font-size:8px;color:var(--muted)}
+.file-name{
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;color:var(--accent)!important
+}
+
+/* Bottom summary */
+.footer{
+  flex-shrink:0;display:flex;justify-content:space-between;
+  align-items:center;gap:10px
+}
+.summary{font-size:9px;color:var(--muted)}
+.summary strong{color:var(--ink)}
+.submit{
+  background:var(--ink);color:white;border:0;border-radius:10px;
+  padding:10px 17px;font-size:10px;font-weight:650;
+  transition:.2s
+}
+.submit:hover{background:var(--accent);transform:translateY(-1px)}
+.toast{
+  position:fixed;bottom:22px;left:50%;transform:translate(-50%,15px);
+  background:#25283a;color:white;padding:10px 16px;border-radius:9px;
+  font-size:11px;opacity:0;pointer-events:none;transition:.25s;z-index:10
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* Responsive grid */
+@media(max-width:900px){
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:8px}
+  .component{padding:10px;gap:7px}
+}
+@media(max-width:560px){
+  body{padding:8px}
+  .app{gap:8px}
+  .heading p{font-size:9px}
+  .count{font-size:9px;padding:7px 9px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:7px}
+  .component{padding:9px;border-radius:11px;gap:6px}
+  .component-head strong{font-size:10px}
+  .project-option{padding:7px 2px}
+  .project-option .emoji{font-size:17px}
+  .budget-value{font-size:19px}
+  .footer .summary{max-width:55%;line-height:1.5}
+  .submit{padding:9px 12px}
+}
+@media(max-height:620px){
+  .app{gap:6px}
+  .component{padding:8px;gap:5px}
+  .component-head strong{font-size:10px}
+  .description{font-size:8px}
+  .footer{padding-bottom:1px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<main class="app">
+  <header class="header">
+    <div class="heading">
+      <h1>Smart Form Elements</h1>
+      <p>A more intuitive way to collect information.</p>
+    </div>
+    <div class="header-right">
+      <span class="count">10 Components</span>
+      <button class="reset" id="reset" title="Reset demo">↻</button>
+    </div>
+  </header>
+
+  <section class="grid">
+
+    <!-- 01 Project type -->
+    <article class="component">
+      <div class="component-head"><strong>Project type</strong><span class="number">01</span></div>
+      <div class="description">What are you creating?</div>
+      <div class="control">
+        <div class="project-options" id="projectOptions">
+          <button class="project-option active" data-value="Website">
+            <span class="emoji">🌐</span><span>Website</span>
+          </button>
+          <button class="project-option" data-value="Mobile app">
+            <span class="emoji">📱</span><span>App</span>
+          </button>
+          <button class="project-option" data-value="Branding">
+            <span class="emoji">✦</span><span>Branding</span>
+          </button>
+        </div>
+        <div class="selected-note" id="projectValue">Website selected</div>
+      </div>
+    </article>
+
+    <!-- 02 Budget -->
+    <article class="component">
+      <div class="component-head"><strong>Project budget</strong><span class="number">02</span></div>
+      <div class="description">Set your estimated investment.</div>
+      <div class="control">
+        <div class="budget-top">
+          <span class="budget-value" id="budgetValue">₹50,000</span>
+          <span style="font-size:9px;color:var(--muted)">INR</span>
+        </div>
+        <div class="range-track" id="budgetTrack" role="slider" tabindex="0"
+          aria-label="Project budget" aria-valuemin="10000" aria-valuemax="200000" aria-valuenow="50000">
+          <div class="range-fill" id="rangeFill"></div>
+          <div class="range-thumb" id="rangeThumb"></div>
+        </div>
+        <div class="range-labels"><span>₹10K</span><span>₹2L+</span></div>
+      </div>
+    </article>
+
+    <!-- 03 Priority -->
+    <article class="component">
+      <div class="component-head"><strong>Priority level</strong><span class="number">03</span></div>
+      <div class="description">How urgent is your project?</div>
+      <div class="control">
+        <div class="priority-options" id="priorityOptions">
+          <button class="priority" data-value="Low">Low</button>
+          <button class="priority active" data-value="Normal">Normal</button>
+          <button class="priority" data-value="High">High</button>
+        </div>
+        <div class="selected-note" id="priorityValue">Normal priority</div>
+      </div>
+    </article>
+
+    <!-- 04 Date -->
+    <article class="component">
+      <div class="component-head"><strong>Preferred date</strong><span class="number">04</span></div>
+      <div class="description">Choose a convenient day.</div>
+      <div class="control">
+        <div class="date-options" id="dateOptions"></div>
+        <div class="date-footer">
+          <span id="dateValue">Date selected</span>
+          <button id="nextDates">Next dates →</button>
+        </div>
+      </div>
+    </article>
+
+    <!-- 05 Time -->
+    <article class="component">
+      <div class="component-head"><strong>Meeting time</strong><span class="number">05</span></div>
+      <div class="description">Pick your preferred time slot.</div>
+      <div class="control">
+        <div class="time-options" id="timeOptions">
+          <button class="time-option" data-value="09:00 AM">09:00 AM</button>
+          <button class="time-option active" data-value="10:30 AM">10:30 AM</button>
+          <button class="time-option" data-value="11:30 AM">11:30 AM</button>
+          <button class="time-option" data-value="01:00 PM">01:00 PM</button>
+          <button class="time-option" data-value="02:30 PM">02:30 PM</button>
+          <button class="time-option" data-value="04:00 PM" disabled>04:00 PM</button>
+        </div>
+        <div class="selected-note" id="timeValue">10:30 AM selected</div>
+      </div>
+    </article>
+
+    <!-- 06 Team size -->
+    <article class="component">
+      <div class="component-head"><strong>Team size</strong><span class="number">06</span></div>
+      <div class="description">How many people are involved?</div>
+      <div class="control">
+        <div class="stepper">
+          <button class="stepper-button" id="teamMinus" aria-label="Decrease team size">−</button>
+          <div class="stepper-value">
+            <strong id="teamValue">4</strong>
+            <span id="teamLabel">People</span>
+          </div>
+          <button class="stepper-button" id="teamPlus" aria-label="Increase team size">+</button>
+        </div>
+        <div class="stepper-caption">Team members working on this project</div>
+      </div>
+    </article>
+
+    <!-- 07 Features -->
+    <article class="component">
+      <div class="component-head"><strong>Required features</strong><span class="number">07</span></div>
+      <div class="description">Select everything you need.</div>
+      <div class="control">
+        <div class="chips" id="featureOptions">
+          <button class="chip active" data-value="Analytics">Analytics</button>
+          <button class="chip" data-value="Payments">Payments</button>
+          <button class="chip active" data-value="Dashboard">Dashboard</button>
+          <button class="chip" data-value="AI integration">AI integration</button>
+          <button class="chip" data-value="Automation">Automation</button>
+          <button class="chip" data-value="API">API</button>
+        </div>
+        <div class="selected-note" id="featureValue">2 features selected</div>
+      </div>
+    </article>
+
+    <!-- 08 Color -->
+    <article class="component">
+      <div class="component-head"><strong>Brand color</strong><span class="number">08</span></div>
+      <div class="description">Choose your visual direction.</div>
+      <div class="control">
+        <div class="colors" id="colorOptions">
+          <button class="color-choice active" style="background:#7465e8" data-value="Violet" aria-label="Violet"></button>
+          <button class="color-choice" style="background:#329a85" data-value="Emerald" aria-label="Emerald"></button>
+          <button class="color-choice" style="background:#e59b58" data-value="Amber" aria-label="Amber"></button>
+          <button class="color-choice" style="background:#df718b" data-value="Rose" aria-label="Rose"></button>
+          <button class="color-choice" style="background:#477ecb" data-value="Blue" aria-label="Blue"></button>
+          <button class="color-choice" style="background:#333b50" data-value="Charcoal" aria-label="Charcoal"></button>
+        </div>
+        <div class="selected-note" id="colorValue">Violet selected</div>
+      </div>
+    </article>
+
+    <!-- 09 Preferences -->
+    <article class="component">
+      <div class="component-head"><strong>Preferences</strong><span class="number">09</span></div>
+      <div class="description">Customize your experience.</div>
+      <div class="control">
+        <div class="toggle-list">
+          <div class="toggle-row">
+            <div class="toggle-label"><strong>Email updates</strong><span>Project notifications</span></div>
+            <button class="toggle active" role="switch" aria-checked="true" aria-label="Email updates"><i></i></button>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-label"><strong>Priority support</strong><span>Faster assistance</span></div>
+            <button class="toggle" role="switch" aria-checked="false" aria-label="Priority support"><i></i></button>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-label"><strong>Weekly reports</strong><span>Progress summaries</span></div>
+            <button class="toggle active" role="switch" aria-checked="true" aria-label="Weekly reports"><i></i></button>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 10 File upload -->
+    <article class="component">
+      <div class="component-head"><strong>Project attachments</strong><span class="number">10</span></div>
+      <div class="description">Add briefs, images or documents.</div>
+      <div class="control">
+        <label class="dropzone" id="dropzone" for="fileInput">
+          <div class="upload-icon">↑</div>
+          <strong>Drop files here or browse</strong>
+          <small>PDF, PNG, JPG or DOCX · Max 10 MB each</small>
+          <small class="file-name" id="fileName">No files selected</small>
+        </label>
+        <input type="file" id="fileInput" hidden multiple accept=".pdf,.png,.jpg,.jpeg,.doc,.docx">
+      </div>
+    </article>
+
+  </section>
+
+  <footer class="footer">
+    <div class="summary" id="summary"><strong>2 features</strong> · Website · ₹50,000 budget</div>
+    <button class="submit" id="submit">Review selection →</button>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const state={
+  project:"Website",
+  budget:50000,
+  priority:"Normal",
+  date:null,
+  time:"10:30 AM",
+  team:4,
+  features:["Analytics","Dashboard"],
+  color:"Violet",
+  preferences:{
+    "Email updates":true,
+    "Priority support":false,
+    "Weekly reports":true
+  },
+  files:[]
+};
+
+function toast(message){
+  const el=$("toast");
+  el.textContent=message;
+  el.classList.add("show");
+  clearTimeout(toast.timer);
+  toast.timer=setTimeout(()=>el.classList.remove("show"),2200);
+}
+
+function updateSummary(){
+  $("summary").innerHTML=
+    `<strong>${state.features.length} features</strong> · ${state.project} · ₹${state.budget.toLocaleString("en-IN")} budget`;
+}
+
+/* 01 Project type */
+$("projectOptions").addEventListener("click",e=>{
+  const btn=e.target.closest(".project-option");
+  if(!btn)return;
+  state.project=btn.dataset.value;
+  document.querySelectorAll(".project-option").forEach(b=>b.classList.toggle("active",b===btn));
+  $("projectValue").textContent=state.project+" selected";
+  updateSummary();
+});
+
+/* 02 Custom draggable budget slider */
+const track=$("budgetTrack");
+function setBudgetFromX(clientX){
+  const rect=track.getBoundingClientRect();
+  const percent=Math.max(0,Math.min(1,(clientX-rect.left)/rect.width));
+  state.budget=Math.round((10000+percent*190000)/5000)*5000;
+  state.budget=Math.min(200000,Math.max(10000,state.budget));
+  const valuePercent=(state.budget-10000)/190000*100;
+  $("rangeFill").style.width=valuePercent+"%";
+  $("rangeThumb").style.left=valuePercent+"%";
+  $("budgetValue").textContent="₹"+state.budget.toLocaleString("en-IN");
+  track.setAttribute("aria-valuenow",state.budget);
+  updateSummary();
+}
+track.addEventListener("pointerdown",e=>{
+  track.setPointerCapture(e.pointerId);
+  setBudgetFromX(e.clientX);
+});
+track.addEventListener("pointermove",e=>{
+  if(e.buttons)setBudgetFromX(e.clientX);
+});
+track.addEventListener("keydown",e=>{
+  if(!["ArrowLeft","ArrowRight","Home","End"].includes(e.key))return;
+  e.preventDefault();
+  if(e.key==="Home")state.budget=10000;
+  else if(e.key==="End")state.budget=200000;
+  else state.budget=Math.max(10000,Math.min(200000,state.budget+(e.key==="ArrowRight"?5000:-5000)));
+  const rect=track.getBoundingClientRect();
+  setBudgetFromX(rect.left+(state.budget-10000)/190000*rect.width);
+});
+
+/* 03 Priority */
+$("priorityOptions").addEventListener("click",e=>{
+  const btn=e.target.closest(".priority");
+  if(!btn)return;
+  state.priority=btn.dataset.value;
+  document.querySelectorAll(".priority").forEach(b=>b.classList.toggle("active",b===btn));
+  $("priorityValue").textContent=state.priority+" priority";
+});
+
+/* 04 Date selector */
+let dateOffset=0;
+function renderDates(){
+  const container=$("dateOptions");
+  container.innerHTML="";
+  for(let i=0;i<5;i++){
+    const d=new Date();
+    d.setHours(12,0,0,0);
+    d.setDate(d.getDate()+dateOffset+i);
+    const key=d.toISOString().slice(0,10);
+    const btn=document.createElement("button");
+    btn.className="date-option"+(state.date===key?" active":"");
+    btn.innerHTML=`<span>${d.toLocaleDateString(undefined,{weekday:"short"})}</span><strong>${d.getDate()}</strong>`;
+    btn.addEventListener("click",()=>{
+      state.date=key;
+      renderDates();
+      $("dateValue").textContent=d.toLocaleDateString(undefined,{month:"short",day:"numeric"});
+    });
+    container.appendChild(btn);
+  }
+  if(!state.date){
+    const d=new Date();
+    d.setDate(d.getDate()+dateOffset);
+    d.setHours(12,0,0,0);
+    state.date=d.toISOString().slice(0,10);
+    renderDates();
+    $("dateValue").textContent=d.toLocaleDateString(undefined,{month:"short",day:"numeric"});
+  }
+}
+$("nextDates").addEventListener("click",()=>{
+  dateOffset+=5;
+  state.date=null;
+  renderDates();
+});
+renderDates();
+
+/* 05 Time */
+$("timeOptions").addEventListener("click",e=>{
+  const btn=e.target.closest(".time-option");
+  if(!btn||btn.disabled)return;
+  state.time=btn.dataset.value;
+  document.querySelectorAll(".time-option").forEach(b=>b.classList.toggle("active",b===btn));
+  $("timeValue").textContent=state.time+" selected";
+});
+
+/* 06 Team stepper */
+function setTeam(n){
+  state.team=Math.max(1,Math.min(20,n));
+  $("teamValue").textContent=state.team;
+  $("teamLabel").textContent=state.team===1?"Person":"People";
+}
+$("teamMinus").addEventListener("click",()=>setTeam(state.team-1));
+$("teamPlus").addEventListener("click",()=>setTeam(state.team+1));
+
+/* 07 Multi-select feature chips */
+$("featureOptions").addEventListener("click",e=>{
+  const btn=e.target.closest(".chip");
+  if(!btn)return;
+  const value=btn.dataset.value;
+  if(state.features.includes(value)){
+    state.features=state.features.filter(v=>v!==value);
+    btn.classList.remove("active");
+  }else{
+    state.features.push(value);
+    btn.classList.add("active");
+  }
+  $("featureValue").textContent=state.features.length+" features selected";
+  updateSummary();
+});
+
+/* 08 Color palette */
+$("colorOptions").addEventListener("click",e=>{
+  const btn=e.target.closest(".color-choice");
+  if(!btn)return;
+  state.color=btn.dataset.value;
+  document.querySelectorAll(".color-choice").forEach(b=>b.classList.toggle("active",b===btn));
+  $("colorValue").textContent=state.color+" selected";
+});
+
+/* 09 Preference toggles */
+document.querySelectorAll(".toggle").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    const name=btn.getAttribute("aria-label");
+    state.preferences[name]=!state.preferences[name];
+    btn.classList.toggle("active",state.preferences[name]);
+    btn.setAttribute("aria-checked",String(state.preferences[name]));
+  });
+});
+
+/* 10 File upload and drag/drop */
+const fileInput=$("fileInput");
+const dropzone=$("dropzone");
+function addFiles(files){
+  const valid=[...files].filter(file=>{
+    if(file.size>10*1024*1024){
+      toast(file.name+" exceeds 10 MB");
+      return false;
+    }
+    return true;
+  });
+  state.files=[...state.files,...valid];
+  $("fileName").textContent=state.files.length
+    ?state.files.map(f=>f.name).join(", ")
+    :"No files selected";
+  if(valid.length)toast(valid.length+" file(s) added");
+}
+fileInput.addEventListener("change",e=>addFiles(e.target.files));
+["dragenter","dragover"].forEach(type=>dropzone.addEventListener(type,e=>{
+  e.preventDefault();dropzone.classList.add("dragover");
+}));
+["dragleave","drop"].forEach(type=>dropzone.addEventListener(type,e=>{
+  e.preventDefault();dropzone.classList.remove("dragover");
+}));
+dropzone.addEventListener("drop",e=>addFiles(e.dataTransfer.files));
+
+/* Submit preview */
+$("submit").addEventListener("click",()=>{
+  const result={
+    project:state.project,
+    budget:state.budget,
+    priority:state.priority,
+    date:state.date,
+    time:state.time,
+    teamSize:state.team,
+    features:state.features,
+    brandColor:state.color,
+    preferences:state.preferences,
+    files:state.files.map(f=>f.name)
+  };
+  console.log("Form data:",result);
+  toast("Selections collected. Check the browser console.");
+});
+
+/* Reset all components */
+$("reset").addEventListener("click",()=>{
+  location.reload();
+});
+
+updateSummary();
+</script>
+</body>
+</html>
