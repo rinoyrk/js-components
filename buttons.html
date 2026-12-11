@@ -1,0 +1,730 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Button Studio — UI Collection</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg: #090a0e;
+  --panel: #111319;
+  --card: #151820;
+  --line: rgba(255,255,255,.075);
+  --muted: #858b9b;
+  --text: #f5f6fa;
+  --purple: #9875ff;
+  --cyan: #68d8e8;
+  --green: #71dfae;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% -25%, rgba(122,88,255,.17), transparent 55%),
+    radial-gradient(ellipse at 100% 100%, rgba(54,135,180,.08), transparent 40%),
+    var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 22px;
+}
+
+button { font: inherit; cursor: pointer; }
+
+.app {
+  width: min(1120px, 100%);
+  margin: auto;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-family: Manrope, sans-serif;
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: -.4px;
+}
+
+.logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg,#a68aff,#6546d9);
+  box-shadow: 0 4px 22px #8664ff55;
+  font-size: 17px;
+}
+
+.version {
+  border: 1px solid var(--line);
+  color: #b8a8ff;
+  background: #9a7bff12;
+  border-radius: 30px;
+  padding: 6px 11px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .8px;
+}
+
+.hero {
+  text-align: center;
+  margin-bottom: 27px;
+}
+
+.eyebrow {
+  color: #aa91ff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2.4px;
+  text-transform: uppercase;
+  margin-bottom: 9px;
+}
+
+h1 {
+  font-family: Manrope, sans-serif;
+  font-size: clamp(27px, 4vw, 39px);
+  letter-spacing: -1.9px;
+  line-height: 1.15;
+  margin: 0;
+}
+
+h1 span {
+  background: linear-gradient(100deg,#b5a0ff,#7c9dff,#75dbe0);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 10px 0 0;
+}
+
+.panel {
+  border: 1px solid var(--line);
+  background: linear-gradient(145deg,rgba(255,255,255,.035),rgba(255,255,255,.012));
+  border-radius: 21px;
+  padding: 20px;
+  box-shadow: 0 25px 80px #0005, inset 0 1px #ffffff08;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 15px;
+}
+
+.panel-title {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  color: #c5c8d3;
+}
+
+.panel-hint {
+  font-size: 10px;
+  color: #71798b;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 11px;
+}
+
+.demo {
+  min-height: 112px;
+  border: 1px solid var(--line);
+  background: rgba(255,255,255,.022);
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 13px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color .25s, background .25s, transform .25s;
+}
+
+.demo:hover {
+  border-color: rgba(164,139,255,.3);
+  background: rgba(255,255,255,.04);
+  transform: translateY(-2px);
+}
+
+.demo-label {
+  color: #9299aa;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.demo-area {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 47px;
+}
+
+/* Base button */
+.btn {
+  border: 0;
+  outline: 0;
+  border-radius: 9px;
+  padding: 10px 17px;
+  font-size: 11px;
+  font-weight: 700;
+  color: white;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  position: relative;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: transform .2s, box-shadow .25s, background .25s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn:focus-visible {
+  outline: 2px solid #b9a6ff;
+  outline-offset: 4px;
+}
+
+.btn:active { transform: scale(.95); }
+
+/* 01 Gradient */
+.gradient {
+  background: linear-gradient(110deg,#9d79ff,#6849df);
+  box-shadow: 0 5px 20px #8663ff44, inset 0 1px #ffffff55;
+}
+.gradient:hover {
+  box-shadow: 0 8px 28px #8663ff88;
+  transform: translateY(-2px);
+}
+
+/* 02 Outline */
+.outline {
+  background: transparent;
+  border: 1px solid #9d85ff88;
+  color: #c7baff;
+}
+.outline:hover {
+  background: #9274ff19;
+  box-shadow: 0 0 22px #9274ff25;
+}
+
+/* 03 Glass */
+.glass {
+  background: linear-gradient(135deg,#ffffff20,#ffffff06);
+  border: 1px solid #ffffff30;
+  backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px #ffffff20, 0 5px 15px #0003;
+}
+.glass:hover { background: #ffffff25; }
+
+/* 04 Neon */
+.neon {
+  color: #8af4f1;
+  background: #102b30;
+  border: 1px solid #52d9d1;
+  box-shadow: 0 0 9px #4ee8d955, inset 0 0 9px #4ee8d922;
+}
+.neon:hover {
+  box-shadow: 0 0 24px #4ee8d988, inset 0 0 15px #4ee8d944;
+}
+
+/* 05 Soft */
+.soft {
+  color: #c9baff;
+  background: #9274ff1b;
+  border: 1px solid #9274ff20;
+}
+.soft:hover { background: #9274ff30; }
+
+/* 06 Dark */
+.dark {
+  color: #191a20;
+  background: #f1f0f8;
+  box-shadow: 0 4px 12px #0003;
+}
+.dark:hover { background: white; }
+
+/* 07 Shine */
+.shine {
+  background: linear-gradient(110deg,#ff8a66,#ed4f91);
+  box-shadow: 0 5px 20px #ed4f9140;
+}
+.shine::before {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -80%;
+  width: 45%;
+  height: 200%;
+  transform: rotate(25deg);
+  background: linear-gradient(90deg,transparent,#ffffff88,transparent);
+  transition: left .6s;
+}
+.shine:hover::before { left: 140%; }
+
+/* 08 Icon */
+.icon-btn {
+  width: 40px;
+  height: 38px;
+  padding: 0;
+  border-radius: 11px;
+  background: #24202f;
+  color: #c8b7ff;
+  border: 1px solid #9c7cff44;
+  font-size: 17px;
+}
+.icon-btn:hover { background: #40315f; transform: rotate(-8deg); }
+
+/* 09 Pill */
+.pill {
+  border-radius: 30px;
+  background: linear-gradient(110deg,#59cda7,#269c94);
+  color: #061b17;
+  box-shadow: 0 5px 17px #39c6a044;
+}
+.pill:hover { box-shadow: 0 7px 25px #39c6a088; }
+
+/* 10 Loading */
+.loading .spinner {
+  width: 12px;
+  height: 12px;
+  border: 2px solid #ffffff50;
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin .65s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* 11 Toggle */
+.toggle {
+  width: 72px;
+  height: 34px;
+  border-radius: 30px;
+  border: 1px solid #ffffff1b;
+  background: #282c36;
+  padding: 3px;
+  justify-content: flex-start;
+  transition: background .3s;
+}
+.toggle .knob {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #a0a5b2;
+  box-shadow: 0 2px 6px #0005;
+  transition: transform .3s cubic-bezier(.2,.8,.2,1), background .3s;
+}
+.toggle[aria-pressed="true"] { background: #7256d9; }
+.toggle[aria-pressed="true"] .knob {
+  transform: translateX(37px);
+  background: white;
+}
+
+/* 12 Magnetic */
+.magnetic {
+  background: linear-gradient(120deg,#6887ff,#925fff);
+  box-shadow: 0 5px 20px #6d7dff55;
+  transition: transform .15s ease-out, box-shadow .2s;
+}
+
+/* 13 Ripple */
+.ripple-btn {
+  background: #222b3a;
+  border: 1px solid #526d91;
+  color: #bcd7ff;
+}
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: #ffffff65;
+  transform: scale(0);
+  animation: ripple .55s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes ripple {
+  to { transform: scale(4); opacity: 0; }
+}
+
+/* 14 Success */
+.success {
+  background: #143c2e;
+  color: #83edb8;
+  border: 1px solid #46bd8566;
+}
+.success:hover { background: #1b563e; }
+
+/* 15 Split */
+.split {
+  padding: 0;
+  overflow: visible;
+  background: transparent;
+  gap: 2px;
+}
+.split span {
+  padding: 10px 13px;
+  background: #654bd1;
+  border-radius: 8px 0 0 8px;
+}
+.split i {
+  font-style: normal;
+  padding: 10px 11px;
+  background: #8067e8;
+  border-radius: 0 8px 8px 0;
+  transition: background .2s;
+}
+.split:hover i { background: #a18dff; }
+
+/* 16 Gradient border */
+.border-gradient {
+  background: #171923;
+  color: #d9d1ff;
+  isolation: isolate;
+}
+.border-gradient::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(110deg,#9e7aff,#58dce5,#9e7aff);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  z-index: -1;
+}
+.border-gradient:hover { box-shadow: 0 0 20px #8e72ff30; }
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 15px;
+  color: #747c8d;
+  font-size: 10px;
+}
+.footer strong { color: #b8a6ff; font-weight: 600; }
+
+.toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translate(-50%,20px);
+  opacity: 0;
+  pointer-events: none;
+  border: 1px solid #ffffff20;
+  background: #20232d;
+  padding: 11px 17px;
+  border-radius: 12px;
+  color: #eee;
+  font-size: 11px;
+  box-shadow: 0 10px 35px #0008;
+  transition: .3s;
+  z-index: 10;
+}
+.toast.show { opacity: 1; transform: translate(-50%,0); }
+
+@media (min-width: 700px) and (max-height: 760px) {
+  body { padding: 12px 22px; }
+  .hero { margin-bottom: 17px; }
+  .panel { padding: 15px; }
+  .grid { gap: 8px; }
+  .demo { min-height: 91px; padding: 10px; }
+  .demo-area { min-height: 39px; }
+  .footer { margin-top: 10px; }
+  .topbar { margin-bottom: 14px; }
+}
+
+@media (max-width: 700px) {
+  body { align-items: flex-start; padding: 16px 12px; }
+  .topbar { margin-bottom: 20px; }
+  .hero { margin-bottom: 20px; }
+  .panel { padding: 13px; }
+  .grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  .demo { min-height: 102px; }
+  .panel-hint { display: none; }
+  .footer { line-height: 1.5; }
+}
+
+@media (max-width: 360px) {
+  .demo { padding: 10px 7px; }
+  .btn { padding: 9px 12px; font-size: 10px; }
+}
+</style>
+</head>
+<body>
+<main class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">✳</div>
+      BUTTON STUDIO
+    </div>
+    <div class="version">COLLECTION 01 · 2026</div>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">The interaction playground</div>
+    <h1>Buttons, with a little <span>magic.</span></h1>
+    <p class="subtitle">A curated collection of modern buttons and delightful interactions.</p>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div class="panel-title">Explore components <span style="color:#927aff">/ 16</span></div>
+      <div class="panel-hint">Hover · Click · Interact</div>
+    </div>
+
+    <div class="grid">
+
+      <article class="demo">
+        <span class="demo-label">01 / Gradient</span>
+        <div class="demo-area">
+          <button class="btn gradient" data-toast="Gradient button clicked">Get started <span>↗</span></button>
+        </div>
+      </article>
+
+      <article class="demo">
+        <span class="demo-label">02 / Outline</span>
+        <div class="demo-area">
+          <button class="btn outline" data-toast="Discover more">Discover more ↗</button>
+        </div>
+      </article>
+
+      <article class="demo">
+        <span class="demo-label">03 / Glass</span>
+        <div class="demo-area">
+          <button class="btn glass" data-toast="Glass effect activated">✧ Explore</button>
+        </div>
+      </article>
+
+      <article class="demo">
+        <span class="demo-label">04 / Neon glow</span>
+        <div class="demo-area">
+          <button class="btn neon" data-toast="Neon glow activated">⚡ Activate</button>
+        </div>
+      </article>
+
+      <article class="demo">
+        <span class="demo-label">05 / Soft UI</span>
+        <div class="demo-area">
+          <button class="btn soft" data-toast="Soft button clicked">Learn more →</button>
+        </div>
+      </article>
+
+      <article class="demo">
+        <span class="demo-label">06 / Minimal</span>
+        <div class="demo-area">
+          <button class="btn dark" data-toast="Minimal button clicked">Continue →</button>
+        </div>
+      </article>
+
+      <article class="demo">
+        <span class="demo-label">07 / Shine effect</span>
+        <div class="demo-area">
+          <button class="btn shine" data-toast="Shine effect clicked">Make it shine ✦</button>
+        </div>
+      </article>
+
+      <article class="demo">
+        <span class="demo-label">08 / Icon button</span>
+        <div class="demo-area">
+          <button class="btn icon-btn" aria-label="Add item" data-toast="New item added">＋</button>
+        </div>
+      </article>
+
+      <article class="demo">
+        <span class="demo-label">09 / Pill button</span>
+        <div class="demo-area">
+          <button class="btn pill" data-toast="You're all set!">Join community ↗</button>
+        </div>
+      </article>
+
+      <article class="demo">
+        <span class="demo-label">10 / Loading state</span>
+        <div class="demo-area">
+          <button class="btn gradient" id="loadingBtn">
+            <span class="btn-text">Save changes</span>
+          </button>
+        </div>
+      </article>
+
+      <article class="demo">
+        <span class="demo-label">11 / Toggle button</span>
+        <div class="demo-area">
+          <button class="btn toggle" id="toggleBtn" role="switch" aria-checked="false" aria-label="Toggle setting">
+            <span class="knob"></span>
+          </button>
+        </div>
+      </article>
+
+      <article class="demo">
+        <span class="demo-label">12 / Magnetic</span>
+        <div class="demo-area">
+          <button class="btn magnetic" id="magneticBtn">Follow cursor ✦</button>
+        </div>
+      </article>
+
+      <article class="demo">
+        <span class="demo-label">13 / Ripple click</span>
+        <div class="demo-area">
+          <button class="btn ripple-btn" id="rippleBtn">Tap for ripple</button>
+        </div>
+      </article>
+
+      <article class="demo">
+        <span class="demo-label">14 / Success state</span>
+        <div class="demo-area">
+          <button class="btn success" id="successBtn">✓ Completed</button>
+        </div>
+      </article>
+
+      <article class="demo">
+        <span class="demo-label">15 / Split action</span>
+        <div class="demo-area">
+          <button class="btn split" id="splitBtn">
+            <span>Publish</span><i>⌄</i>
+          </button>
+        </div>
+      </article>
+
+      <article class="demo">
+        <span class="demo-label">16 / Gradient border</span>
+        <div class="demo-area">
+          <button class="btn border-gradient" data-toast="A colorful border interaction">Premium ✧</button>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>Designed for delightful digital experiences.</span>
+    <span><strong>Pure HTML · CSS · JavaScript</strong></span>
+  </footer>
+
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const toast = document.getElementById('toast');
+let toastTimer;
+
+function showToast(message) {
+  toast.textContent = message;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 1900);
+}
+
+// Basic button feedback
+document.querySelectorAll('[data-toast]').forEach(button => {
+  button.addEventListener('click', () => showToast(button.dataset.toast));
+});
+
+// Loading button demo
+const loadingBtn = document.getElementById('loadingBtn');
+loadingBtn.addEventListener('click', () => {
+  if (loadingBtn.disabled) return;
+
+  loadingBtn.disabled = true;
+  loadingBtn.style.opacity = '.8';
+  loadingBtn.innerHTML = '<span class="spinner"></span> Saving...';
+
+  setTimeout(() => {
+    loadingBtn.disabled = false;
+    loadingBtn.style.opacity = '1';
+    loadingBtn.textContent = '✓ Saved!';
+    showToast('Your changes have been saved');
+
+    setTimeout(() => {
+      loadingBtn.textContent = 'Save changes';
+    }, 1400);
+  }, 1500);
+});
+
+// Accessible toggle
+const toggleBtn = document.getElementById('toggleBtn');
+toggleBtn.addEventListener('click', () => {
+  const enabled = toggleBtn.getAttribute('aria-checked') !== 'true';
+  toggleBtn.setAttribute('aria-checked', String(enabled));
+  toggleBtn.setAttribute('aria-pressed', String(enabled));
+  showToast(enabled ? 'Setting enabled' : 'Setting disabled');
+});
+
+// Magnetic hover effect
+const magneticBtn = document.getElementById('magneticBtn');
+if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  magneticBtn.addEventListener('pointermove', event => {
+    const rect = magneticBtn.getBoundingClientRect();
+    const x = event.clientX - rect.left - rect.width / 2;
+    const y = event.clientY - rect.top - rect.height / 2;
+    magneticBtn.style.transform = `translate(${x * .17}px, ${y * .25}px)`;
+  });
+
+  magneticBtn.addEventListener('pointerleave', () => {
+    magneticBtn.style.transform = 'translate(0,0)';
+  });
+}
+magneticBtn.addEventListener('click', () => showToast('Magnetic interaction!'));
+
+// Ripple animation
+const rippleBtn = document.getElementById('rippleBtn');
+rippleBtn.addEventListener('click', event => {
+  const rect = rippleBtn.getBoundingClientRect();
+  const ripple = document.createElement('span');
+  const size = Math.max(rect.width, rect.height) * .65;
+
+  ripple.className = 'ripple';
+  ripple.style.width = size + 'px';
+  ripple.style.height = size + 'px';
+  ripple.style.left = (event.clientX - rect.left - size / 2) + 'px';
+  ripple.style.top = (event.clientY - rect.top - size / 2) + 'px';
+
+  rippleBtn.appendChild(ripple);
+  ripple.addEventListener('animationend', () => ripple.remove());
+  showToast('Ripple effect!');
+});
+
+// Success state
+const successBtn = document.getElementById('successBtn');
+successBtn.addEventListener('click', () => {
+  const done = successBtn.dataset.done === 'true';
+  successBtn.dataset.done = String(!done);
+  successBtn.textContent = done ? '✓ Completed' : '↻ Mark complete';
+  showToast(done ? 'Status unchanged' : 'Task marked complete');
+});
+
+// Split action
+document.getElementById('splitBtn').addEventListener('click', () => {
+  showToast('Publish options selected');
+});
+</script>
+</body>
+</html>
