@@ -1,0 +1,862 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Premium Star Rating Experience</title>
+
+<style>
+:root {
+  --gold: #ffd66b;
+  --gold-bright: #fff0a8;
+  --gold-deep: #d99625;
+  --muted: #343746;
+  --panel: #151722;
+  --background: #090b12;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  overflow-x: hidden;
+  color: #fff;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+  background:
+    radial-gradient(ellipse at 50% 15%, #252139 0%, transparent 48%),
+    radial-gradient(ellipse at 50% 100%, #171326 0%, transparent 50%),
+    var(--background);
+}
+
+.ambient {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ambient::before,
+.ambient::after {
+  content: "";
+  position: absolute;
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  filter: blur(110px);
+  opacity: .13;
+  background: #e6a93d;
+  animation: ambientFloat 12s ease-in-out infinite alternate;
+}
+
+.ambient::before {
+  top: -180px;
+  left: 5%;
+}
+
+.ambient::after {
+  bottom: -200px;
+  right: 4%;
+  background: #8870dc;
+  animation-delay: -5s;
+}
+
+@keyframes ambientFloat {
+  to { transform: translate(70px, 50px) scale(1.25); }
+}
+
+.rating-card {
+  position: relative;
+  width: min(100%, 620px);
+  padding: 48px 36px 34px;
+  overflow: hidden;
+  text-align: center;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 28px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255,208,112,.09), transparent 60%),
+    linear-gradient(145deg, rgba(31,34,48,.97), rgba(15,17,27,.98));
+  box-shadow:
+    0 35px 100px rgba(0,0,0,.55),
+    inset 0 1px rgba(255,255,255,.08);
+  z-index: 1;
+}
+
+.card-glow {
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  top: -180px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: #ffcc65;
+  filter: blur(90px);
+  opacity: .2;
+  pointer-events: none;
+}
+
+.eyebrow {
+  color: #d9ad5c;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(25px, 5vw, 34px);
+  font-weight: 750;
+  letter-spacing: -1.2px;
+}
+
+.subtitle {
+  margin: 12px 0 30px;
+  color: #9699a9;
+  font-size: 14px;
+}
+
+.rating-stage {
+  position: relative;
+  padding: 12px 0 16px;
+}
+
+.star-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(3px, 2vw, 15px);
+  width: 100%;
+  min-height: 112px;
+  isolation: isolate;
+}
+
+/* FIXED LAYOUT: the star button never transforms */
+
+.star {
+  position: relative;
+  flex: 0 0 clamp(52px, 12vw, 82px);
+  width: clamp(52px, 12vw, 82px);
+  height: clamp(65px, 14vw, 94px);
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  z-index: 1;
+}
+
+/* All animation is isolated inside the visual layer */
+
+.star-visual {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+  transform:
+    translate3d(var(--mx, 0px), var(--my, 0px), 0)
+    rotateX(var(--rx, 0deg))
+    rotateY(var(--ry, 0deg))
+    scale(var(--scale, 1));
+  transition:
+    transform .28s cubic-bezier(.2,.8,.2,1),
+    filter .3s ease;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.star-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  display: block;
+  filter: drop-shadow(0 5px 8px rgba(0,0,0,.35));
+}
+
+.star-outline {
+  fill: #303443;
+  stroke: #454b5c;
+  stroke-width: 1.5;
+  transition: fill .3s ease, stroke .3s ease;
+}
+
+.star-fill {
+  fill: url(#goldGradient);
+  opacity: 0;
+  transform-origin: center;
+  transform: scale(.45);
+  transition:
+    opacity .3s ease,
+    transform .4s cubic-bezier(.2,1.5,.5,1);
+}
+
+.star.selected .star-fill,
+.star.preview .star-fill {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.star.selected .star-outline,
+.star.preview .star-outline {
+  fill: #876025;
+  stroke: #f8c85e;
+}
+
+.star.selected .star-visual,
+.star.preview .star-visual {
+  filter:
+    drop-shadow(0 0 9px rgba(255,190,65,.42))
+    drop-shadow(0 0 20px rgba(255,185,45,.18));
+}
+
+.star.hovered .star-visual {
+  filter:
+    drop-shadow(0 0 12px rgba(255,210,105,.7))
+    drop-shadow(0 0 25px rgba(255,190,70,.35));
+}
+
+.star.hovered .star-fill {
+  opacity: 1;
+  transform: scale(1.06);
+}
+
+.star:focus-visible .star-visual {
+  filter: drop-shadow(0 0 12px rgba(255,215,120,.8));
+}
+
+/* A subtle independent shadow beneath each star */
+
+.star-shadow {
+  position: absolute;
+  width: 42%;
+  height: 7px;
+  left: 29%;
+  bottom: 3px;
+  border-radius: 50%;
+  background: rgba(255,190,65,.2);
+  filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .3s ease;
+}
+
+.star.selected .star-shadow,
+.star.preview .star-shadow,
+.star.hovered .star-shadow {
+  opacity: 1;
+}
+
+/* Orbiting sparkle */
+
+.orbit {
+  position: absolute;
+  inset: -5px;
+  border: 1px solid rgba(255,210,110,.28);
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(.65) rotate(0deg);
+  pointer-events: none;
+}
+
+.star.hovered .orbit {
+  opacity: 1;
+  animation: orbitSpin 5s linear infinite;
+}
+
+@keyframes orbitSpin {
+  to { transform: scale(.65) rotate(360deg); }
+}
+
+/* Rating label */
+
+.rating-label {
+  min-height: 34px;
+  margin: 4px 0 8px;
+  color: var(--gold-bright);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: .2px;
+  transition: opacity .2s ease, transform .2s ease;
+}
+
+.rating-description {
+  min-height: 20px;
+  color: #85899a;
+  font-size: 12px;
+}
+
+/* Progress */
+
+.rating-meter {
+  width: min(100%, 330px);
+  height: 4px;
+  margin: 24px auto 0;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #2c3040;
+}
+
+.rating-meter-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #c9892c, #fff0a0);
+  box-shadow: 0 0 12px rgba(255,202,88,.65);
+  transition: width .55s cubic-bezier(.2,.8,.2,1);
+}
+
+/* Buttons */
+
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 30px;
+}
+
+.action-btn {
+  min-width: 135px;
+  padding: 13px 22px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.1);
+  background: rgba(255,255,255,.045);
+  color: #aeb1bf;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: .5px;
+  cursor: pointer;
+  transition: .25s ease;
+}
+
+.action-btn:hover {
+  background: rgba(255,255,255,.09);
+  border-color: rgba(255,255,255,.2);
+  transform: translateY(-2px);
+}
+
+.action-btn.primary {
+  color: #271b0a;
+  border-color: #f3c35f;
+  background: linear-gradient(135deg, #ffe7a0, #e9ad43);
+  box-shadow: 0 6px 22px rgba(223,164,57,.2);
+}
+
+.action-btn.primary:hover {
+  box-shadow: 0 8px 28px rgba(255,190,70,.35);
+  filter: brightness(1.08);
+}
+
+.action-btn:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Footer */
+
+.footer {
+  margin-top: 30px;
+  padding-top: 19px;
+  border-top: 1px solid rgba(255,255,255,.07);
+  color: #626778;
+  font-size: 10px;
+  letter-spacing: 1.2px;
+}
+
+/* Particle effects */
+
+.effects-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.particle {
+  position: fixed;
+  width: var(--size, 5px);
+  height: var(--size, 5px);
+  border-radius: 50%;
+  background: var(--color, #ffdc83);
+  box-shadow: 0 0 10px var(--color, #ffdc83);
+  animation: particleFly var(--duration, 850ms) ease-out forwards;
+}
+
+@keyframes particleFly {
+  0% {
+    opacity: 1;
+    transform: translate(0,0) scale(1);
+  }
+  70% { opacity: 1; }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx),var(--dy)) scale(0);
+  }
+}
+
+.shockwave {
+  position: fixed;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border: 2px solid rgba(255,214,117,.85);
+  border-radius: 50%;
+  animation: shockwave .65s ease-out forwards;
+}
+
+@keyframes shockwave {
+  to {
+    width: 110px;
+    height: 110px;
+    margin: -55px 0 0 -55px;
+    opacity: 0;
+    border-width: 1px;
+  }
+}
+
+.sparkle {
+  position: fixed;
+  color: #fff2bc;
+  font-size: 15px;
+  animation: sparklePop .8s ease-out forwards;
+  text-shadow: 0 0 10px #ffc75a;
+}
+
+@keyframes sparklePop {
+  0% { opacity: 0; transform: scale(0) rotate(0); }
+  35% { opacity: 1; transform: scale(1.3) rotate(90deg); }
+  100% { opacity: 0; transform: scale(0) rotate(180deg); }
+}
+
+.success-message {
+  min-height: 18px;
+  margin-top: 16px;
+  color: #f5d58b;
+  font-size: 12px;
+  opacity: 0;
+  transform: translateY(5px);
+  transition: .3s ease;
+}
+
+.success-message.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 480px) {
+  .rating-card {
+    padding: 36px 15px 25px;
+    border-radius: 22px;
+  }
+
+  .star-row {
+    gap: 2px;
+  }
+
+  .actions {
+    gap: 8px;
+  }
+
+  .action-btn {
+    min-width: 0;
+    flex: 1;
+    padding: 12px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="ambient"></div>
+<div class="effects-layer" id="effectsLayer"></div>
+
+<main class="rating-card">
+  <div class="card-glow"></div>
+
+  <div class="eyebrow">Your experience matters</div>
+
+  <h1>Rate Your Experience</h1>
+  <p class="subtitle">How was your experience with us?</p>
+
+  <section class="rating-stage">
+    <div class="star-row" id="starRow" aria-label="Star rating"></div>
+
+    <div class="rating-label" id="ratingLabel" aria-live="polite">
+      Select a star
+    </div>
+
+    <div class="rating-description" id="ratingDescription">
+      Your feedback helps us improve.
+    </div>
+
+    <div class="rating-meter">
+      <div class="rating-meter-fill" id="meterFill"></div>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button class="action-btn" id="resetBtn" type="button">
+      RESET
+    </button>
+    <button class="action-btn primary" id="submitBtn" type="button" disabled>
+      SUBMIT RATING
+    </button>
+  </div>
+
+  <div class="success-message" id="successMessage" aria-live="polite"></div>
+
+  <div class="footer">CRAFTED FOR BETTER EXPERIENCES</div>
+</main>
+
+<script>
+(() => {
+  const starRow = document.getElementById("starRow");
+  const effectsLayer = document.getElementById("effectsLayer");
+  const ratingLabel = document.getElementById("ratingLabel");
+  const ratingDescription = document.getElementById("ratingDescription");
+  const meterFill = document.getElementById("meterFill");
+  const submitBtn = document.getElementById("submitBtn");
+  const resetBtn = document.getElementById("resetBtn");
+  const successMessage = document.getElementById("successMessage");
+
+  const labels = [
+    "Terrible",
+    "Poor",
+    "Average",
+    "Very Good",
+    "Excellent"
+  ];
+
+  const descriptions = [
+    "We're sorry your experience wasn't great.",
+    "We'll work harder to improve.",
+    "There's room for improvement.",
+    "We're glad you enjoyed it.",
+    "Amazing! Thank you for the love."
+  ];
+
+  const stars = [];
+  let selectedRating = 0;
+  let previewRating = 0;
+  let submitted = false;
+
+  const goldColors = [
+    "#fff5c4",
+    "#ffe6a0",
+    "#ffd16a",
+    "#f5b83e",
+    "#e59b2d"
+  ];
+
+  const starSVG = `
+    <svg class="star-svg" viewBox="0 0 100 100" aria-hidden="true">
+      <defs>
+        <linearGradient id="goldGradient" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#fff8d0"/>
+          <stop offset="35%" stop-color="#ffe18a"/>
+          <stop offset="68%" stop-color="#ffc044"/>
+          <stop offset="100%" stop-color="#d98a1c"/>
+        </linearGradient>
+      </defs>
+      <path class="star-outline"
+        d="M50 5 L62 35 L94 37 L70 58 L77 91 L50 73 L23 91 L30 58 L6 37 L38 35 Z"/>
+      <path class="star-fill"
+        d="M50 5 L62 35 L94 37 L70 58 L77 91 L50 73 L23 91 L30 58 L6 37 L38 35 Z"/>
+    </svg>
+  `;
+
+  // Build each star exactly once.
+  for (let i = 1; i <= 5; i++) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "star";
+    button.dataset.value = i;
+    button.setAttribute("aria-label", `${i} out of 5 stars`);
+    button.setAttribute("aria-pressed", "false");
+
+    button.innerHTML = `
+      <span class="star-shadow"></span>
+      <span class="star-visual">
+        <span class="orbit"></span>
+        ${starSVG}
+      </span>
+    `;
+
+    starRow.appendChild(button);
+    stars.push(button);
+  }
+
+  function getCenter(star) {
+    // Always use the fixed button's position, never its animated child.
+    const rect = star.getBoundingClientRect();
+
+    return {
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height / 2
+    };
+  }
+
+  function clearMovement(star) {
+    const visual = star.querySelector(".star-visual");
+
+    visual.style.setProperty("--mx", "0px");
+    visual.style.setProperty("--my", "0px");
+    visual.style.setProperty("--rx", "0deg");
+    visual.style.setProperty("--ry", "0deg");
+    visual.style.setProperty("--scale", "1");
+
+    star.classList.remove("hovered");
+  }
+
+  function resetAllMovement() {
+    stars.forEach(clearMovement);
+  }
+
+  function updateStars(value) {
+    stars.forEach((star, index) => {
+      const active = index < value;
+      star.classList.toggle("selected", active);
+      star.classList.toggle("preview", false);
+      star.setAttribute("aria-pressed", active && selectedRating === value ? "true" : "false");
+    });
+  }
+
+  function showPreview(value) {
+    previewRating = value;
+
+    stars.forEach((star, index) => {
+      star.classList.toggle("preview", index < value);
+    });
+
+    ratingLabel.textContent = labels[value - 1];
+    ratingDescription.textContent = descriptions[value - 1];
+    meterFill.style.width = `${value * 20}%`;
+  }
+
+  function showSelected() {
+    previewRating = 0;
+
+    stars.forEach((star, index) => {
+      star.classList.toggle("preview", false);
+      star.classList.toggle("selected", index < selectedRating);
+      star.setAttribute("aria-pressed", index < selectedRating ? "true" : "false");
+    });
+
+    if (selectedRating > 0) {
+      ratingLabel.textContent = labels[selectedRating - 1];
+      ratingDescription.textContent = descriptions[selectedRating - 1];
+      meterFill.style.width = `${selectedRating * 20}%`;
+    } else {
+      ratingLabel.textContent = "Select a star";
+      ratingDescription.textContent = "Your feedback helps us improve.";
+      meterFill.style.width = "0%";
+    }
+  }
+
+  // Smooth, bounded pointer tilt. Only the inner visual moves.
+  stars.forEach((star, index) => {
+    const visual = star.querySelector(".star-visual");
+
+    star.addEventListener("pointerenter", () => {
+      if (submitted) return;
+
+      star.classList.add("hovered");
+      showPreview(index + 1);
+    });
+
+    star.addEventListener("pointermove", event => {
+      if (submitted || event.pointerType === "touch") return;
+
+      const rect = star.getBoundingClientRect();
+
+      const x = (event.clientX - rect.left) / rect.width;
+      const y = (event.clientY - rect.top) / rect.height;
+
+      // Small limits prevent exaggerated movement and visual jumping.
+      const tiltX = (0.5 - y) * 16;
+      const tiltY = (x - 0.5) * 16;
+      const moveX = (x - 0.5) * 3;
+      const moveY = (y - 0.5) * 3;
+
+      visual.style.setProperty("--mx", `${moveX}px`);
+      visual.style.setProperty("--my", `${moveY}px`);
+      visual.style.setProperty("--rx", `${tiltX}deg`);
+      visual.style.setProperty("--ry", `${tiltY}deg`);
+      visual.style.setProperty("--scale", "1.13");
+    });
+
+    star.addEventListener("pointerleave", () => {
+      clearMovement(star);
+
+      if (submitted) return;
+
+      previewRating = 0;
+      showSelected();
+    });
+
+    star.addEventListener("focus", () => {
+      if (!submitted) showPreview(index + 1);
+    });
+
+    star.addEventListener("blur", () => {
+      if (!submitted) showSelected();
+    });
+
+    star.addEventListener("click", () => {
+      if (submitted) return;
+
+      selectedRating = index + 1;
+      resetAllMovement();
+      showSelected();
+      createBurst(star, 26);
+      createShockwave(star);
+      createSparkles(star);
+      successMessage.classList.remove("visible");
+    });
+  });
+
+  function createBurst(star, amount = 20) {
+    const center = getCenter(star);
+
+    for (let i = 0; i < amount; i++) {
+      const particle = document.createElement("span");
+      particle.className = "particle";
+
+      const angle = Math.random() * Math.PI * 2;
+      const distance = 35 + Math.random() * 75;
+
+      const dx = Math.cos(angle) * distance;
+      const dy = Math.sin(angle) * distance;
+
+      particle.style.left = `${center.x}px`;
+      particle.style.top = `${center.y}px`;
+      particle.style.setProperty("--dx", `${dx}px`);
+      particle.style.setProperty("--dy", `${dy}px`);
+      particle.style.setProperty("--size", `${3 + Math.random() * 5}px`);
+      particle.style.setProperty("--duration", `${600 + Math.random() * 450}ms`);
+      particle.style.setProperty("--color", goldColors[Math.floor(Math.random() * goldColors.length)]);
+
+      effectsLayer.appendChild(particle);
+      particle.addEventListener("animationend", () => particle.remove(), { once: true });
+    }
+  }
+
+  function createShockwave(star) {
+    const center = getCenter(star);
+    const wave = document.createElement("span");
+
+    wave.className = "shockwave";
+    wave.style.left = `${center.x}px`;
+    wave.style.top = `${center.y}px`;
+
+    effectsLayer.appendChild(wave);
+    wave.addEventListener("animationend", () => wave.remove(), { once: true });
+  }
+
+  function createSparkles(star) {
+    const center = getCenter(star);
+
+    for (let i = 0; i < 5; i++) {
+      const sparkle = document.createElement("span");
+      sparkle.className = "sparkle";
+      sparkle.textContent = "✦";
+      sparkle.style.left = `${center.x + (Math.random() - .5) * 100}px`;
+      sparkle.style.top = `${center.y + (Math.random() - .5) * 75}px`;
+      sparkle.style.animationDelay = `${Math.random() * 180}ms`;
+
+      effectsLayer.appendChild(sparkle);
+      sparkle.addEventListener("animationend", () => sparkle.remove(), { once: true });
+    }
+  }
+
+  function celebration() {
+    stars.forEach((star, index) => {
+      setTimeout(() => {
+        createBurst(star, 12);
+        createSparkles(star);
+      }, index * 100);
+    });
+  }
+
+  submitBtn.addEventListener("click", () => {
+    if (!selectedRating || submitted) return;
+
+    submitted = true;
+    resetAllMovement();
+
+    stars.forEach(star => {
+      star.disabled = true;
+    });
+
+    submitBtn.disabled = true;
+    resetBtn.disabled = true;
+
+    successMessage.textContent =
+      `Thank you! Your ${selectedRating}-star rating has been recorded.`;
+
+    successMessage.classList.add("visible");
+
+    celebration();
+  });
+
+  resetBtn.addEventListener("click", () => {
+    selectedRating = 0;
+    previewRating = 0;
+    submitted = false;
+
+    stars.forEach(star => {
+      star.disabled = false;
+      star.classList.remove("selected", "preview", "hovered");
+      star.setAttribute("aria-pressed", "false");
+      clearMovement(star);
+    });
+
+    submitBtn.disabled = true;
+    resetBtn.disabled = false;
+
+    successMessage.classList.remove("visible");
+    showSelected();
+  });
+
+  // Keep submit availability synchronized with selection.
+  const originalShowSelected = showSelected;
+
+  function refreshSubmit() {
+    submitBtn.disabled = selectedRating === 0 || submitted;
+  }
+
+  stars.forEach(star => {
+    star.addEventListener("click", refreshSubmit);
+  });
+
+  // Initial state.
+  showSelected();
+  refreshSubmit();
+})();
+</script>
+
+</body>
+</html>
