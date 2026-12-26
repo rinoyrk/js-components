@@ -1,0 +1,938 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Progress Studio — Premium Progress Component</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg: #080b12;
+  --panel: rgba(21,27,40,.78);
+  --text: #edf3ff;
+  --muted: #78849b;
+  --accent: #8b7bff;
+  --accent2: #45d9ff;
+  --green: #55e6b1;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 50% -15%, rgba(102,89,255,.19), transparent 55%),
+    radial-gradient(ellipse at 90% 90%, rgba(0,191,255,.08), transparent 40%),
+    #080b12;
+  color: var(--text);
+  font-family: Manrope, sans-serif;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.ambient {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.orb {
+  position: absolute;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  filter: blur(100px);
+  opacity: .14;
+  animation: drift 12s ease-in-out infinite alternate;
+}
+
+.orb.one {
+  background: #755cff;
+  top: -170px;
+  left: -100px;
+}
+
+.orb.two {
+  background: #00bde9;
+  right: -180px;
+  bottom: -180px;
+  animation-delay: -5s;
+}
+
+@keyframes drift {
+  to { transform: translate(90px,70px) scale(1.2); }
+}
+
+.studio {
+  width: min(100%, 780px);
+  position: relative;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.brand-icon {
+  width: 37px;
+  height: 37px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(167,153,255,.35);
+  border-radius: 12px;
+  background: linear-gradient(145deg,rgba(145,124,255,.22),rgba(55,197,255,.08));
+  box-shadow: 0 0 25px rgba(124,101,255,.13);
+}
+
+.brand-icon svg {
+  width: 19px;
+  fill: none;
+  stroke: #b5aaff;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+
+.brand-name {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.brand-sub {
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: 2px;
+  margin-top: 3px;
+}
+
+.live {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: #62e6b7;
+  border: 1px solid rgba(85,230,177,.22);
+  padding: 8px 12px;
+  border-radius: 30px;
+  background: rgba(85,230,177,.06);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.live-dot {
+  width: 6px;
+  height: 6px;
+  background: #55e6b1;
+  border-radius: 50%;
+  box-shadow: 0 0 9px #55e6b1;
+  animation: blink 1.6s infinite;
+}
+
+@keyframes blink {
+  50% { opacity: .35; }
+}
+
+.panel {
+  position: relative;
+  padding: 40px;
+  border: 1px solid rgba(164,179,220,.13);
+  border-radius: 25px;
+  background:
+    linear-gradient(145deg,rgba(255,255,255,.045),transparent 35%),
+    var(--panel);
+  box-shadow:
+    0 35px 100px rgba(0,0,0,.45),
+    inset 0 1px 0 rgba(255,255,255,.06);
+  backdrop-filter: blur(25px);
+  overflow: hidden;
+}
+
+.panel::before {
+  content: "";
+  position: absolute;
+  width: 450px;
+  height: 220px;
+  top: -180px;
+  left: 25%;
+  background: #8270ff;
+  filter: blur(100px);
+  opacity: .13;
+  pointer-events: none;
+}
+
+.heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+  position: relative;
+}
+
+.eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  color: #9d8dff;
+  letter-spacing: 2.6px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(24px,4vw,34px);
+  letter-spacing: -1.5px;
+  font-weight: 800;
+}
+
+.description {
+  margin-top: 9px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.status {
+  border: 1px solid rgba(139,123,255,.2);
+  background: rgba(139,123,255,.09);
+  color: #b7aaff;
+  border-radius: 9px;
+  padding: 8px 11px;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.main-progress {
+  margin-top: 45px;
+  position: relative;
+}
+
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  margin-bottom: 15px;
+}
+
+.progress-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #b4bed0;
+  letter-spacing: .5px;
+}
+
+.percentage {
+  font-family: 'DM Mono', monospace;
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: -2px;
+  color: #c6beff;
+  text-shadow: 0 0 20px rgba(151,131,255,.35);
+  transition: color .4s;
+}
+
+.percentage small {
+  font-size: 13px;
+  color: #8985b5;
+}
+
+.track {
+  height: 25px;
+  border-radius: 20px;
+  position: relative;
+  background:
+    linear-gradient(180deg,rgba(0,0,0,.48),rgba(255,255,255,.025)),
+    #111827;
+  border: 1px solid rgba(255,255,255,.075);
+  box-shadow:
+    inset 0 4px 9px rgba(0,0,0,.55),
+    0 1px 0 rgba(255,255,255,.04);
+  overflow: visible;
+}
+
+.fill {
+  position: absolute;
+  inset: 2px auto 2px 2px;
+  width: 0%;
+  border-radius: 20px;
+  overflow: hidden;
+  background: linear-gradient(100deg,#6654e9,#9282ff 52%,#48d8ff);
+  box-shadow:
+    0 0 12px rgba(129,109,255,.6),
+    0 0 30px rgba(105,130,255,.3);
+  transition: width .75s cubic-bezier(.22,1,.36,1);
+  z-index: 1;
+}
+
+.fill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    110deg,
+    transparent 0 22px,
+    rgba(255,255,255,.13) 23px,
+    transparent 26px 43px
+  );
+  animation: stripes 2s linear infinite;
+}
+
+.fill::after {
+  content: "";
+  position: absolute;
+  width: 100px;
+  height: 100%;
+  right: -100px;
+  top: 0;
+  background: linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent);
+  filter: blur(3px);
+  animation: shine 2.3s ease-in-out infinite;
+}
+
+@keyframes stripes {
+  to { transform: translateX(44px); }
+}
+
+@keyframes shine {
+  0%,25% { transform: translateX(0); opacity: 0; }
+  55% { opacity: .85; }
+  100% { transform: translateX(-240px); opacity: 0; }
+}
+
+.progress-glow {
+  position: absolute;
+  width: 55px;
+  height: 45px;
+  right: -25px;
+  top: -11px;
+  background: #a99bff;
+  filter: blur(22px);
+  opacity: .85;
+  border-radius: 50%;
+}
+
+.particles {
+  position: absolute;
+  inset: -20px 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 3;
+}
+
+.particle {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: #d7eaff;
+  border-radius: 50%;
+  box-shadow: 0 0 8px #9edfff;
+  animation: particleFloat 1.3s ease-out forwards;
+}
+
+@keyframes particleFloat {
+  from { transform: translateY(0) scale(1); opacity: 1; }
+  to { transform: translateY(-30px) translateX(var(--dx)) scale(0); opacity: 0; }
+}
+
+.milestones {
+  display: flex;
+  justify-content: space-between;
+  position: relative;
+  margin-top: 18px;
+}
+
+.milestone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  position: relative;
+  transform: translateX(50%);
+  right: 0;
+  width: 0;
+}
+
+.milestone:first-child {
+  transform: translateX(50%);
+}
+
+.milestone:last-child {
+  transform: translateX(50%);
+}
+
+.milestone-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #293248;
+  border: 2px solid #526079;
+  box-shadow: 0 0 0 4px rgba(255,255,255,.015);
+  transition: .4s;
+  position: relative;
+}
+
+.milestone.reached .milestone-dot {
+  background: #a89aff;
+  border-color: #c1b7ff;
+  box-shadow: 0 0 13px #8c7cff, 0 0 0 4px rgba(139,123,255,.13);
+}
+
+.milestone span {
+  white-space: nowrap;
+  font-family: 'DM Mono',monospace;
+  font-size: 9px;
+  color: #626f87;
+  transition: .3s;
+}
+
+.milestone.reached span {
+  color: #bcb1ff;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 12px;
+  margin-top: 42px;
+}
+
+.stat {
+  border: 1px solid rgba(255,255,255,.075);
+  border-radius: 14px;
+  padding: 15px;
+  background: rgba(255,255,255,.025);
+  transition: .3s;
+}
+
+.stat:hover {
+  background: rgba(139,123,255,.075);
+  border-color: rgba(139,123,255,.3);
+  transform: translateY(-3px);
+}
+
+.stat-label {
+  color: #7c89a0;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.stat-value {
+  margin-top: 9px;
+  font-family: 'DM Mono',monospace;
+  font-size: 19px;
+  color: #e4e9f5;
+}
+
+.stat-value small {
+  font-size: 10px;
+  color: #8490a5;
+}
+
+.controls {
+  margin-top: 33px;
+}
+
+.control-heading {
+  font-size: 10px;
+  letter-spacing: 1.7px;
+  color: #7f8ba2;
+  font-weight: 800;
+  margin-bottom: 13px;
+}
+
+.buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+button {
+  border: 1px solid rgba(255,255,255,.1);
+  color: #dbe3f3;
+  background: rgba(255,255,255,.045);
+  padding: 12px 17px;
+  border-radius: 10px;
+  font: 700 11px Manrope,sans-serif;
+  cursor: pointer;
+  transition: .25s;
+  position: relative;
+  overflow: hidden;
+}
+
+button:hover {
+  border-color: rgba(159,144,255,.45);
+  background: rgba(139,123,255,.12);
+  transform: translateY(-2px);
+  box-shadow: 0 7px 22px rgba(100,85,220,.12);
+}
+
+button:active {
+  transform: scale(.96);
+}
+
+button.primary {
+  background: linear-gradient(110deg,#705be9,#8f7dff);
+  color: white;
+  border-color: transparent;
+  box-shadow: 0 5px 20px rgba(111,88,245,.25);
+}
+
+button.primary:hover {
+  box-shadow: 0 5px 30px rgba(111,88,245,.5);
+  background: linear-gradient(110deg,#806cff,#a08eff);
+}
+
+button:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.bottom {
+  margin-top: 25px;
+  padding-top: 19px;
+  border-top: 1px solid rgba(255,255,255,.07);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.message {
+  color: #7d8ba2;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.message-icon {
+  color: #8f82ff;
+  font-size: 14px;
+}
+
+.mode {
+  font-family: 'DM Mono',monospace;
+  font-size: 9px;
+  color: #818ca3;
+  letter-spacing: 1px;
+}
+
+.complete .fill {
+  background: linear-gradient(90deg,#26c995,#65f3c2,#b1ffe0);
+  box-shadow: 0 0 20px rgba(70,240,178,.6),0 0 40px rgba(70,240,178,.25);
+}
+
+.complete .percentage {
+  color: #75f4c2;
+  text-shadow: 0 0 20px rgba(85,230,177,.45);
+}
+
+.complete .status {
+  color: #6ff0bb;
+  border-color: rgba(85,230,177,.35);
+  background: rgba(85,230,177,.09);
+}
+
+.complete .progress-glow {
+  background: #6fffc7;
+}
+
+.confetti {
+  position: fixed;
+  top: -15px;
+  z-index: 10;
+  width: 7px;
+  height: 11px;
+  pointer-events: none;
+  animation: confettiFall var(--duration) ease-in forwards;
+}
+
+@keyframes confettiFall {
+  to {
+    transform: translate(var(--drift),105vh) rotate(900deg);
+    opacity: 0;
+  }
+}
+
+.panel.complete {
+  animation: successPulse .8s ease;
+}
+
+@keyframes successPulse {
+  50% { box-shadow: 0 0 60px rgba(85,230,177,.16),0 35px 100px rgba(0,0,0,.4); }
+}
+
+@media(max-width:600px) {
+  body { padding: 12px; }
+  .panel { padding: 25px 19px; }
+  .main-progress { margin-top: 33px; }
+  .stats { gap: 7px; margin-top: 32px; }
+  .stat { padding: 12px 9px; }
+  .stat-value { font-size: 16px; }
+  .buttons { gap: 7px; }
+  button { padding: 11px 12px; }
+  .heading { flex-wrap: wrap; }
+}
+
+@media(max-height:650px) and (min-width:601px) {
+  body { padding: 10px; }
+  .topbar { margin-bottom: 12px; }
+  .panel { padding: 23px 32px; }
+  .main-progress { margin-top: 25px; }
+  .stats { margin-top: 24px; }
+  .controls { margin-top: 20px; }
+  .bottom { margin-top: 15px; padding-top: 12px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="ambient">
+  <div class="orb one"></div>
+  <div class="orb two"></div>
+</div>
+
+<main class="studio">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24">
+          <path d="M4 17V7M4 17H20"/>
+          <path d="M7 13L11 9L14 12L20 5"/>
+          <path d="M16 5H20V9"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">PROGRESS STUDIO</div>
+        <div class="brand-sub">INTERACTIVE COMPONENT LAB</div>
+      </div>
+    </div>
+    <div class="live"><i class="live-dot"></i> LIVE SYSTEM</div>
+  </header>
+
+  <section class="panel" id="panel">
+
+    <div class="heading">
+      <div>
+        <div class="eyebrow">Performance / 001</div>
+        <h1>Almost there.</h1>
+        <div class="description">Every little step takes you closer to something great.</div>
+      </div>
+      <div class="status" id="status">IN PROGRESS</div>
+    </div>
+
+    <div class="main-progress">
+
+      <div class="progress-info">
+        <div class="progress-label">YOUR PROGRESS</div>
+        <div class="percentage"><span id="percent">38</span><small>%</small></div>
+      </div>
+
+      <div class="track" id="track">
+        <div class="fill" id="fill">
+          <div class="progress-glow"></div>
+        </div>
+        <div class="particles" id="particles"></div>
+      </div>
+
+      <div class="milestones">
+        <div class="milestone" data-value="25">
+          <div class="milestone-dot"></div>
+          <span>25%</span>
+        </div>
+        <div class="milestone" data-value="50">
+          <div class="milestone-dot"></div>
+          <span>50%</span>
+        </div>
+        <div class="milestone" data-value="75">
+          <div class="milestone-dot"></div>
+          <span>75%</span>
+        </div>
+        <div class="milestone" data-value="100">
+          <div class="milestone-dot"></div>
+          <span>100%</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">Completed</div>
+        <div class="stat-value" id="completed">38 <small>%</small></div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Remaining</div>
+        <div class="stat-value" id="remaining">62 <small>%</small></div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Milestones</div>
+        <div class="stat-value" id="milestoneCount">1 <small>/ 4</small></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="control-heading">INTERACTIVE CONTROLS</div>
+      <div class="buttons">
+        <button class="primary" id="increase">+ Increase 10%</button>
+        <button id="decrease">− Decrease 10%</button>
+        <button id="complete">Complete</button>
+        <button id="reset">↻ Reset</button>
+      </div>
+    </div>
+
+    <div class="bottom">
+      <div class="message">
+        <span class="message-icon" id="messageIcon">✦</span>
+        <span id="message">Great momentum. Keep going!</span>
+      </div>
+      <div class="mode" id="mode">MODE / GRADIENT</div>
+    </div>
+
+  </section>
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+
+  const panel = $("panel");
+  const fill = $("fill");
+  const percent = $("percent");
+  const completed = $("completed");
+  const remaining = $("remaining");
+  const milestoneCount = $("milestoneCount");
+  const status = $("status");
+  const message = $("message");
+  const messageIcon = $("messageIcon");
+  const particles = $("particles");
+  const increase = $("increase");
+  const decrease = $("decrease");
+  const complete = $("complete");
+  const reset = $("reset");
+
+  let value = 38;
+  let displayedValue = 38;
+  let animationFrame = null;
+  let particleTimer = null;
+  let celebrated = false;
+  let previousValue = 38;
+
+  const milestones = [...document.querySelectorAll(".milestone")];
+
+  function getMilestones(v) {
+    return milestones.filter(item => v >= Number(item.dataset.value)).length;
+  }
+
+  function setMessage(v) {
+    if (v === 100) {
+      message.textContent = "Perfect! You've reached your goal.";
+      messageIcon.textContent = "✦";
+    } else if (v >= 75) {
+      message.textContent = "The finish line is getting closer!";
+      messageIcon.textContent = "✧";
+    } else if (v >= 50) {
+      message.textContent = "You're making fantastic progress!";
+      messageIcon.textContent = "✦";
+    } else if (v >= 25) {
+      message.textContent = "Great momentum. Keep going!";
+      messageIcon.textContent = "✦";
+    } else {
+      message.textContent = "Every small step counts.";
+      messageIcon.textContent = "◈";
+    }
+  }
+
+  function animateCounter(target) {
+    if (animationFrame) cancelAnimationFrame(animationFrame);
+
+    const start = displayedValue;
+    const difference = target - start;
+    const duration = 650;
+    const startTime = performance.now();
+
+    function frame(now) {
+      const t = Math.min((now - startTime) / duration, 1);
+      const eased = 1 - Math.pow(1 - t, 4);
+
+      displayedValue = start + difference * eased;
+      percent.textContent = Math.round(displayedValue);
+
+      if (t < 1) {
+        animationFrame = requestAnimationFrame(frame);
+      } else {
+        displayedValue = target;
+        percent.textContent = target;
+        animationFrame = null;
+      }
+    }
+
+    animationFrame = requestAnimationFrame(frame);
+  }
+
+  function burstParticles() {
+    const bounds = fill.getBoundingClientRect();
+    const parentBounds = particles.getBoundingClientRect();
+
+    for (let i = 0; i < 12; i++) {
+      const p = document.createElement("span");
+      p.className = "particle";
+
+      p.style.left = (bounds.right - parentBounds.left - 4) + "px";
+      p.style.top = (Math.random() * 35 + 2) + "px";
+      p.style.setProperty("--dx", (Math.random() * 65 - 32) + "px");
+
+      particles.appendChild(p);
+      p.addEventListener("animationend", () => p.remove(), {once:true});
+    }
+  }
+
+  function celebrate() {
+    if (celebrated) return;
+    celebrated = true;
+
+    panel.classList.add("complete");
+
+    const colors = ["#8e7cff","#55e6b1","#50d9ff","#ffe29b","#ff8cc6"];
+
+    for (let i = 0; i < 85; i++) {
+      const piece = document.createElement("i");
+      piece.className = "confetti";
+
+      piece.style.left = Math.random() * 100 + "vw";
+      piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+      piece.style.setProperty("--drift", (Math.random() * 240 - 120) + "px");
+      piece.style.setProperty("--duration", (2 + Math.random() * 2.5) + "s");
+      piece.style.animationDelay = Math.random() * .7 + "s";
+      piece.style.borderRadius = Math.random() > .5 ? "50%" : "2px";
+
+      document.body.appendChild(piece);
+      piece.addEventListener("animationend", () => piece.remove(), {once:true});
+    }
+  }
+
+  function update(next, animate = true) {
+    const oldValue = value;
+
+    value = Math.max(0, Math.min(100, Math.round(next)));
+
+    fill.style.width = value + "%";
+
+    if (animate) animateCounter(value);
+    else {
+      displayedValue = value;
+      percent.textContent = value;
+    }
+
+    completed.innerHTML = value + " <small>%</small>";
+    remaining.innerHTML = (100 - value) + " <small>%</small>";
+
+    const count = getMilestones(value);
+    milestoneCount.innerHTML = count + " <small>/ 4</small>";
+
+    milestones.forEach(item => {
+      item.classList.toggle(
+        "reached",
+        value >= Number(item.dataset.value)
+      );
+    });
+
+    const isComplete = value === 100;
+
+    panel.classList.toggle("complete", isComplete);
+    status.textContent = isComplete ? "COMPLETED" : "IN PROGRESS";
+
+    increase.disabled = isComplete;
+    complete.disabled = isComplete;
+    decrease.disabled = value === 0;
+
+    setMessage(value);
+
+    if (isComplete && oldValue < 100) {
+      celebrate();
+    }
+
+    if (!isComplete) {
+      celebrated = false;
+    }
+
+    if (value > oldValue) {
+      burstParticles();
+    }
+
+    previousValue = oldValue;
+  }
+
+  increase.addEventListener("click", () => {
+    update(value + 10);
+  });
+
+  decrease.addEventListener("click", () => {
+    update(value - 10);
+  });
+
+  complete.addEventListener("click", () => {
+    update(100);
+  });
+
+  reset.addEventListener("click", () => {
+    celebrated = false;
+    panel.classList.remove("complete");
+    update(0);
+  });
+
+  // Initial state
+  update(38, false);
+
+  // Ambient progress particles
+  particleTimer = window.setInterval(() => {
+    if (value > 0 && value < 100) {
+      burstParticles();
+    }
+  }, 1800);
+
+  // Clean up ambient animation when the document is hidden.
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      clearInterval(particleTimer);
+      particleTimer = null;
+    } else if (!particleTimer) {
+      particleTimer = window.setInterval(() => {
+        if (value > 0 && value < 100) burstParticles();
+      }, 1800);
+    }
+  });
+
+})();
+</script>
+
+</body>
+</html>
